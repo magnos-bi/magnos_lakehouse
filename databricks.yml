@@ -21,17 +21,15 @@ variables:
 
 targets:
   dev:
-    # The default target uses 'mode: development' to create a development copy.
-    # - Deployed resources get prefixed with '[dev my_user_name]'
-    # - Any job schedules and triggers are paused by default.
-    # See also https://docs.databricks.com/dev-tools/bundles/deployment-modes.html.
+    # Target de desarrollo: recursos con prefijo '[dev usuario]' y schedules en pausa.
+    # Escribe en el cajón de arena workspace.magnos_dev (desechable).
     mode: development
     default: true
     workspace:
       host: https://dbc-5c021b22-b790.cloud.databricks.com?w=7474653695420062
     variables:
       catalog: workspace
-      schema: ${workspace.current_user.short_name}
+      schema: magnos_dev
   prod:
     mode: production
     workspace:

@@ -1,0 +1,32 @@
+# Ingesta bronze: copia las tablas de Odoo (Postgres en veritas) a Delta.
+# Dev escribe en workspace.magnos_dev; el parámetro 'tablas' permite cargar solo algunas.
+
+resources:
+  jobs:
+    bronze_odoo:
+      name: bronze_odoo
+
+      # Sin horario todavía: se lanza a mano hasta validar la carga.
+
+      parameters:
+        - name: tablas
+          default: ""   # vacío = las 30 tablas de tablas.py
+
+      tasks:
+        - task_key: ingesta
+          python_wheel_task:
+            package_name: magnos_lakehouse
+            entry_point: bronze
+            parameters:
+              - "--catalog=${var.catalog}"
+              - "--schema=${var.schema}"
+              - "--tablas={{job.parameters.tablas}}"
+          environment_key: default
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "5"
+            dependencies:
+              # El wheel trae dentro paramiko y pg8000 (dependencias de pyproject.toml).
+              - ../dist/*.whl

@@ -9,6 +9,8 @@ dependencies = [
     #
     # LIMITATION: for pipelines, dependencies are cached during development;
     # add dependencies to the 'environment' section of your pipeline.yml file instead
+    "paramiko>=5.1.0",
+    "pg8000>=1.31.8",
 ]
 
 [dependency-groups]
@@ -22,6 +24,7 @@ dev = [
 
 [project.scripts]
 main = "magnos_lakehouse.main:main"
+bronze = "magnos_lakehouse.bronze.ingesta:main"
 
 [build-system]
 requires = ["hatchling"]

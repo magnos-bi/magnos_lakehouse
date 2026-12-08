@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seguridad del lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, clear, one idea per slide
+   IDEA a weather-chart style field guide: each concept drawn as the real-world object it behaves like
+   PICTURE one custom diagram per slide, built from a fixed icon set (PC, cloud server, user, key, padlock...)
+   COLOUR navy ground; teal = your machine, periwinkle = the cloud, yellow = security/OK, red = blocked
+   TYPE Red Hat Display 800 for titles + Red Hat Text for body, Red Hat Mono for commands
+   LAYOUT horizontal snap deck; text column left, diagram right; stacked on phones */
+:root{color-scheme:dark;--bg:#0b1433;--pan:#131f4a;--pan2:#1a2860;--ink:#eef2ff;--mut:#a9b4dd;--lo:#4fc1c6;--cl:#8c9bff;--ok:#f7e463;--no:#e8452c;--line:#2a3a7a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Red Hat Text",system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(3vw,16px);border-bottom:1px solid var(--line)}
+header b{font:700 15px "Red Hat Display",sans-serif;color:var(--mut)}
+.prog{flex:1;max-width:340px;height:6px;background:var(--pan2);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.deck{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:none}
+.deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(18px,3vw,44px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:clamp(18px,3vw,48px);align-items:center;align-content:center}
+.s.full{grid-template-columns:minmax(0,1fr);align-content:start;max-width:1240px;margin:0 auto;width:100%}
+h1,h2{font-family:"Red Hat Display",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(36px,5.5vw,64px)}
+h2{font-size:clamp(28px,3.6vw,44px)}
+.k{font:700 14px "Red Hat Display",sans-serif;color:var(--ok);margin:0 0 8px}
+p{margin:0 0 12px;max-width:62ch}
+ul,ol{margin:0 0 12px;padding-left:1.2em}
+li{margin:4px 0}
+.mut{color:var(--mut)}
+.lo{color:var(--lo)}.cl{color:var(--cl)}.ok{color:var(--ok)}.no{color:var(--no)}
+code,.mono{font-family:"Red Hat Mono",monospace;font-size:.92em;overflow-wrap:anywhere}
+code{background:var(--pan2);padding:1px 6px;border-radius:5px}
+pre{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:0 0 12px;font:15px/1.5 "Red Hat Mono",monospace}
+.note{border-left:4px solid var(--ok);background:var(--pan);padding:10px 14px;border-radius:0 10px 10px 0;margin:10px 0}
+.note.bad{border-color:var(--no)}
+figure{margin:0}
+.pic svg{width:100%;height:auto;max-height:68vh;display:block}
+svg text{fill:var(--ink);font-family:"Red Hat Text",sans-serif;font-size:20px}
+svg .ts{font-size:16px;fill:var(--mut)}
+svg .tb{font-size:24px;font-weight:700;font-family:"Red Hat Display",sans-serif}
+svg .m{text-anchor:middle}
+svg .tm{font-family:"Red Hat Mono",monospace;font-size:17px}
+.ic{width:1.6em;height:1.6em;vertical-align:-.45em;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:10px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;gap:14px;align-items:flex-start}
+.card .ic{width:44px;height:44px}
+.card b{display:block;font-family:"Red Hat Display",sans-serif;font-size:18px;margin-bottom:2px}
+.rows{display:grid;gap:12px;margin-top:8px}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.row .ic{width:48px;height:48px}
+.row small{display:block;color:var(--mut);font-size:13px}
+.cmd{font:500 clamp(20px,3vw,34px) "Red Hat Mono",monospace;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-start;margin:18px 0 22px}
+.cmd span{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cmd.sm{font-size:clamp(15px,2vw,24px)}
+.cmd em{font:500 14px "Red Hat Text",sans-serif;font-style:normal;padding:3px 8px;border-radius:6px;text-align:center;max-width:16ch}
+.cmd .a{color:var(--lo)}.cmd .a em{background:color-mix(in srgb,var(--lo) 20%,transparent)}
+.cmd .b{color:var(--cl)}.cmd .b em{background:color-mix(in srgb,var(--cl) 20%,transparent)}
+.cmd .c{color:var(--ok)}.cmd .c em{background:color-mix(in srgb,var(--ok) 20%,transparent)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500}
+.scroll{overflow-x:auto}
+.flip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.fc{font:inherit;color:inherit;text-align:left;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:150px;cursor:pointer;display:flex;flex-direction:column;gap:10px}
+.fc:hover{border-color:var(--cl)}
+.fc:focus-visible,.nav button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.fc .q{font-weight:700}
+.fc .a{display:none;color:var(--ok)}
+.fc.on .a{display:block}
+.fc .h{font-size:13px;color:var(--mut);margin-top:auto}
+.fc.on .h{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;margin-top:8px}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 16px;border-top:1px solid var(--line)}
+.nav button{font:700 15px "Red Hat Display",sans-serif;color:var(--bg);background:var(--ok);border:0;border-radius:10px;min-height:44px;min-width:110px;padding:0 16px;cursor:pointer}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav span{color:var(--mut);font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
+.tok{animation:go 3.2s linear infinite}
+@keyframes go{from{transform:translateX(0)}to{transform:translateX(320px)}}
+.tok2{animation:back 3.2s linear infinite}
+@keyframes back{from{transform:translateX(0)}to{transform:translateX(-320px)}}
+@media(prefers-reduced-motion:reduce){.tok,.tok2{animation:none}.prog i{transition:none}}
+@media(max-width:820px){.s{grid-template-columns:minmax(0,1fr);align-content:start}.pic{order:-1}.pic svg{max-height:42vh}.row{grid-template-columns:44px minmax(0,1fr)}.row>div:nth-child(n+3){grid-column:2}}
+
+/* móvil y tableta: altura real de pantalla, cabecera compacta, enlace al índice */
+html,body{height:100dvh}
+.home{display:inline-flex;align-items:center;gap:6px;flex:none;font:700 14px "Red Hat Display",sans-serif;color:var(--bg);background:var(--lo);border-radius:9px;padding:0 12px;min-height:36px;text-decoration:none}
+.home:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+header b{flex:1}
+.nav{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+@media(max-width:600px){body{font-size:16px}header{flex-wrap:wrap;gap:8px 10px;padding:8px 14px}header b{font-size:13px;flex-basis:calc(100% - 110px)}.prog{order:3;flex-basis:100%;max-width:none;height:4px}.nav{gap:8px}.nav button{min-width:0;flex:1;font-size:14px}.nav span{min-width:52px;font-size:14px}}
+</style>
+</head>
+<body>
+<header><a class="home" href="index.html" aria-label="Volver al índice de temas">← Índice</a><b>Lab Magnos · Tema 10 · Seguridad: decisiones y pendientes</b><div class="prog"><i id="bar"></i></div></header>
+
+<!-- Iconos y flechas reutilizables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="aT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4fc1c6"/></marker>
+<marker id="aC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c9bff"/></marker>
+<marker id="aY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f7e463"/></marker>
+<marker id="aR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e8452c"/></marker>
+<symbol id="i-pc" viewBox="0 0 64 64"><rect x="5" y="8" width="54" height="36" rx="4" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><path d="M32 44v9M20 55h24" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M12 15h40" stroke="currentColor" stroke-opacity=".5" stroke-width="2"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 64 64"><path d="M15 30h33a9 9 0 0 0 0-18 13 13 0 0 0-25-3 10 10 0 0 0-8 21z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><rect x="13" y="34" width="38" height="11" rx="2.5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><rect x="13" y="48" width="38" height="11" rx="2.5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="39.5" r="2" fill="currentColor"/><circle cx="20" cy="53.5" r="2" fill="currentColor"/><path d="M28 39.5h16M28 53.5h16" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-user" viewBox="0 0 64 64"><circle cx="32" cy="20" r="11" fill="currentColor"/><path d="M10 60c0-13 10-22 22-22s22 9 22 22z" fill="currentColor"/></symbol>
+<symbol id="i-crown" viewBox="0 0 64 32"><path d="M8 28L4 6l16 10L32 2l12 14 16-10-4 22z" fill="currentColor"/></symbol>
+<symbol id="i-key" viewBox="0 0 64 64"><circle cx="19" cy="32" r="12" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="4"/><circle cx="19" cy="32" r="4" fill="currentColor"/><path d="M31 32h28M50 32v10M57 32v7" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-lock" viewBox="0 0 64 64"><path d="M21 28v-8a11 11 0 0 1 22 0v8" fill="none" stroke="currentColor" stroke-width="4"/><rect x="12" y="28" width="40" height="30" rx="5" fill="currentColor"/><circle cx="32" cy="40" r="4" fill="#0b1433"/><path d="M32 42v8" stroke="#0b1433" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-open" viewBox="0 0 64 64"><path d="M21 28v-8a11 11 0 0 1 21-4" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><rect x="12" y="28" width="40" height="30" rx="5" fill="currentColor"/><circle cx="32" cy="40" r="4" fill="#0b1433"/><path d="M32 42v8" stroke="#0b1433" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-db" viewBox="0 0 64 64"><path d="M13 13v38c0 4 8.5 7 19 7s19-3 19-7V13" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3"/><ellipse cx="32" cy="13" rx="19" ry="7" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="3"/><path d="M13 26c0 4 8.5 7 19 7s19-3 19-7M13 39c0 4 8.5 7 19 7s19-3 19-7" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 64 64"><path d="M32 5l22 8v17c0 14-10 24-22 29C20 54 10 44 10 30V13z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M22 32l7 7 13-14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-door" viewBox="0 0 64 100"><rect x="6" y="4" width="52" height="92" rx="4" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3.5"/><rect x="14" y="12" width="36" height="30" rx="2" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="2"/><circle cx="48" cy="56" r="3.5" fill="currentColor"/></symbol>
+<symbol id="i-repo" viewBox="0 0 64 64"><path d="M6 14h18l5 6h29v34H6z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="32" r="3.5" fill="currentColor"/><circle cx="24" cy="46" r="3.5" fill="currentColor"/><circle cx="40" cy="36" r="3.5" fill="currentColor"/><path d="M24 35v8M40 39c0 5-8 4-14 6" fill="none" stroke="currentColor" stroke-width="2.5"/></symbol>
+<symbol id="i-compute" viewBox="0 0 64 64"><path d="M14 44h36a10 10 0 0 0 0-20 14 14 0 0 0-27-3 11 11 0 0 0-9 23z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="34" cy="34" r="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M34 24v4M34 40v4M24 34h4M40 34h4M27 27l3 3M38 38l3 3M41 27l-3 3M30 38l-3 3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M22 52h24M26 58h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-app" viewBox="0 0 64 64"><rect x="5" y="9" width="54" height="46" rx="4" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><path d="M5 20h54" stroke="currentColor" stroke-width="3"/><circle cx="12" cy="14.5" r="2" fill="currentColor"/><circle cx="19" cy="14.5" r="2" fill="currentColor"/><rect x="12" y="27" width="18" height="20" rx="2" fill="currentColor" fill-opacity=".5"/><path d="M36 29h16M36 37h16M36 45h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-env" viewBox="0 0 64 64"><rect x="5" y="14" width="54" height="36" rx="4" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3"/><path d="M5 16l27 19 27-19" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="36" r="6" fill="currentColor"/></symbol>
+<symbol id="i-book" viewBox="0 0 64 64"><rect x="12" y="5" width="42" height="54" rx="4" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3"/><path d="M20 5v54" stroke="currentColor" stroke-width="3"/><path d="M27 18h19M27 27h19M27 36h13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-badge" viewBox="0 0 64 64"><rect x="7" y="14" width="50" height="38" rx="5" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3"/><circle cx="22" cy="31" r="6" fill="currentColor"/><path d="M14 45c1-5 4-7 8-7s7 2 8 7M36 27h14M36 35h10" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M26 14V7h12v7" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+<symbol id="i-finger" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 46c-2-5-3-10-2-15 2-9 9-15 17-15s15 7 15 16c0 4-1 8-3 12"/><path d="M24 50c-2-5-3-10-2-15 1-6 5-10 11-10s10 5 10 11c0 5-1 10-4 14"/><path d="M31 54c-2-6-3-12-2-17 0-3 2-5 4-5s4 2 4 5c0 6-1 12-4 17"/><path d="M12 28c3-12 12-19 21-19 7 0 13 3 17 8"/></g></symbol>
+<symbol id="i-safe" viewBox="0 0 64 64"><rect x="6" y="8" width="52" height="48" rx="5" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3"/><circle cx="30" cy="32" r="12" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="30" cy="32" r="3" fill="currentColor"/><path d="M30 20v4M30 40v4M18 32h4M38 32h4M50 24v16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M12 56v4M52 56v4" stroke="currentColor" stroke-width="3"/></symbol>
+<symbol id="i-box" viewBox="0 0 100 60"><rect x="3" y="3" width="94" height="54" rx="3" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="3"/><path d="M17 9v42M31 9v42M45 9v42M59 9v42M73 9v42M87 9v42" stroke="currentColor" stroke-opacity=".55" stroke-width="2.5"/></symbol>
+<symbol id="i-phone" viewBox="0 0 64 64"><path d="M14 10c3-3 8-3 10 1l5 9c1 3 0 5-2 7l-3 3c3 6 8 11 14 14l3-3c2-2 4-3 7-2l9 5c4 2 4 7 1 10l-4 4c-4 4-12 3-22-4C21 47 13 38 9 29 5 21 6 15 10 11z" fill="currentColor"/></symbol>
+<symbol id="i-bot" viewBox="0 0 64 64"><rect x="14" y="18" width="36" height="28" rx="6" fill="currentColor"/><circle cx="25" cy="31" r="4" fill="#0b1433"/><circle cx="39" cy="31" r="4" fill="#0b1433"/><path d="M32 18V9M24 46v9M40 46v9" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="8" r="3.5" fill="currentColor"/></symbol>
+<symbol id="i-plug" viewBox="0 0 64 64"><path d="M22 6v14M42 6v14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M14 20h36v10a18 18 0 0 1-36 0z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3.5"/><path d="M32 48v10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-chart" viewBox="0 0 64 64"><path d="M8 56h50" stroke="currentColor" stroke-width="3"/><rect x="12" y="34" width="9" height="20" fill="currentColor" fill-opacity=".5"/><rect x="27" y="22" width="9" height="32" fill="currentColor" fill-opacity=".7"/><rect x="42" y="10" width="9" height="44" fill="currentColor"/></symbol>
+<symbol id="i-clock" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3.5"/><path d="M32 16v17l11 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-layers" viewBox="0 0 64 64"><path d="M32 8l26 12-26 12L6 20z" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M6 32l26 12 26-12M6 44l26 12 26-12" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></symbol>
+<symbol id="i-term" viewBox="0 0 64 64"><rect x="5" y="9" width="54" height="46" rx="5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><path d="M15 26l9 7-9 7M29 42h18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-buoy" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="none" stroke="currentColor" stroke-width="12"/><g stroke="#eef2ff" stroke-width="12"><path d="M32 7v10M32 47v10M7 32h10M47 32h10"/></g><circle cx="32" cy="32" r="13" fill="none" stroke="currentColor" stroke-width="1"/></symbol>
+<symbol id="i-tag" viewBox="0 0 64 64"><path d="M6 10h26l26 26-22 22L6 32z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="19" cy="22" r="5" fill="currentColor"/></symbol>
+
+</defs>
+</svg>
+
+<main class="deck" id="deck" tabindex="0" aria-label="Diapositivas">
+<!-- PORTADA -->
+<section class="s" aria-label="Portada">
+  <div>
+    <p class="k">Bitácora del lab Magnos · diciembre 2026</p>
+    <h1>Tema 10 · Seguridad: decisiones tomadas y pendientes</h1>
+    <p>Todas las protecciones del lab vistas de una vez, los principios que las guían y la lista de lo que falta.</p>
+    <p class="mut">Pasa de diapositiva con las flechas ← → del teclado, los botones de abajo o deslizando el dedo en el móvil.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Escudo con los principios del lab">
+    <use href="#i-shield" x="260" y="40" width="280" height="280" style="color:var(--ok)"/>
+    <text x="400" y="360" class="m tb">mínimo privilegio · capas · nada de secretos en Git</text>
+    <use href="#i-key" x="80" y="150" width="110" height="110" style="color:var(--ok)"/>
+    <use href="#i-door" x="620" y="110" width="100" height="160" style="color:var(--cl)"/>
+  </svg></figure>
+</section>
+
+<!-- PRINCIPIOS -->
+<section class="s full" aria-label="Los cuatro principios">
+  <div>
+    <p class="k">1 · Los principios</p>
+    <h2>Cuatro principios explican casi todas las decisiones</h2>
+    <div class="grid">
+      <div class="card"><svg class="ic ok"><use href="#i-badge"/></svg><div><b>Mínimo privilegio</b>a cada quien, solo lo que necesita: la tarjeta que abre una sala, no la llave maestra.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-layers"/></svg><div><b>Defensa por capas</b>firewall, portero, usuario y rol: si una falla, quedan las otras.</div></div>
+      <div class="card"><svg class="ic no"><use href="#i-door"/></svg><div><b>Una sola puerta</b>todo entra por el 22; lo demás escucha en 127.0.0.1.</div></div>
+      <div class="card"><svg class="ic cl"><use href="#i-repo"/></svg><div><b>Secretos fuera de Git</b>contraseñas y llaves en archivos ignorados, nunca en el repo ni en el chat.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MAPA DE PROTECCIONES -->
+<section class="s" aria-label="Mapa de protecciones">
+  <div>
+    <p class="k">2 · Lo que está hecho</p>
+    <h2>Cada pieza con su candado</h2>
+    <div class="scroll"><table>
+      <tr><th>Pieza</th><th>Protección</th></tr>
+      <tr><td>Entrada a veritas</td><td>ufw solo 22; SSH solo con llave; root bloqueado</td></tr>
+      <tr><td>Odoo y Postgres</td><td>Docker publicado en <code>127.0.0.1</code></td></tr>
+      <tr><td>Robot de Databricks</td><td>usuario <code>databricks</code> nologin + candado restringido</td></tr>
+      <tr><td>Datos para Databricks</td><td>rol <code>databricks_ro</code>: solo lectura, 30 tablas + bi, res_users sin contraseñas</td></tr>
+      <tr><td>GitHub</td><td>deploy key solo para un repo</td></tr>
+      <tr><td>Producción</td><td>decisión B: el lab no tiene llaves de producción</td></tr>
+    </table></div>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Mapa del lab con un candado en cada acceso">
+    <rect x="200" y="30" width="580" height="400" rx="20" fill="#131f4a" stroke="#8c9bff" stroke-width="3"/>
+    <rect x="180" y="30" width="22" height="400" fill="#b8402a"/>
+    <rect x="180" y="190" width="22" height="70" fill="#f7e463" fill-opacity=".3" stroke="#f7e463" stroke-width="2"/>
+    <use href="#i-shield" x="215" y="190" width="70" height="70" style="color:var(--ok)"/>
+    <use href="#i-box" x="330" y="90" width="150" height="90" style="color:var(--lo)"/><text x="405" y="205" class="m ts">odoo · 127.0.0.1</text>
+    <use href="#i-box" x="560" y="90" width="150" height="90" style="color:var(--ok)"/><text x="635" y="205" class="m ts">db · 127.0.0.1</text>
+    <use href="#i-user" x="340" y="270" width="80" height="80" style="color:var(--lo)"/><text x="380" y="372" class="m ts">magnosbi</text>
+    <use href="#i-user" x="470" y="270" width="80" height="80" style="color:var(--cl)"/><use href="#i-badge" x="520" y="320" width="40" height="40" style="color:var(--ok)"/><text x="510" y="372" class="m ts">databricks</text>
+    <use href="#i-safe" x="610" y="270" width="80" height="80" style="color:var(--ok)"/><text x="650" y="372" class="m ts">databricks_ro</text>
+    <use href="#i-bot" x="40" y="200" width="70" height="70" style="color:var(--no)"/>
+    <path d="M115 235 L172 235" stroke="#e8452c" stroke-width="3" marker-end="url(#aR)"/>
+  </svg></figure>
+</section>
+
+<!-- GITIGNORE -->
+<section class="s" aria-label="Secretos y gitignore">
+  <div>
+    <p class="k">2 · Lo que está hecho</p>
+    <h2>.gitignore: la lista de lo que Git nunca debe ver</h2>
+    <p>Un archivo <code>.gitignore</code> le dice a Git "haz como si esto no existiera". En <code>maximus-odoo-dev</code> protege, entre otros:</p>
+<pre>config/.credenciales-dev    # contraseñas del entorno dev
+config/.databricks-ro       # contraseña de databricks_ro
+backups/                    # dumps con datos reales
+addons-prod/                # código Enterprise</pre>
+    <ul>
+      <li>Los archivos de secretos tienen permisos <b>600</b>: solo magnosbi puede leerlos.</li>
+      <li>La contraseña de <code>databricks_ro</code> se <b>rotó</b> porque pasó por el chat. Regla: los secretos se copian de la terminal al destino, nunca por mensajes.</li>
+    </ul>
+    <p class="note">Como la trituradora de una oficina: hay papeles que no van al archivo común.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Git guarda el código y deja fuera los secretos">
+    <use href="#i-repo" x="40" y="120" width="180" height="180" style="color:var(--cl)"/>
+    <text x="130" y="330" class="m">lo que entra en Git</text>
+    <text x="130" y="356" class="m ts">código, scripts, docs</text>
+    <rect x="300" y="60" width="440" height="330" rx="18" fill="#131f4a" stroke="#e8452c" stroke-width="3" stroke-dasharray="10 8"/>
+    <text x="520" y="98" class="m tb" style="fill:var(--no)">ignorado por Git</text>
+    <use href="#i-key" x="340" y="130" width="80" height="80" style="color:var(--ok)"/><text x="380" y="235" class="m ts">credenciales</text>
+    <use href="#i-db" x="480" y="130" width="80" height="80" style="color:var(--cl)"/><text x="520" y="235" class="m ts">dumps</text>
+    <use href="#i-box" x="600" y="140" width="110" height="66" style="color:var(--mut)"/><text x="655" y="235" class="m ts">addons-prod</text>
+    <text x="520" y="320" class="m ts">permisos 600 · nunca por chat</text>
+  </svg></figure>
+</section>
+
+<!-- PENDIENTES -->
+<section class="s full" aria-label="Pendientes de seguridad">
+  <div>
+    <p class="k">3 · Lo que falta</p>
+    <h2>La lista de pendientes</h2>
+    <div class="rows">
+      <div class="row"><svg class="ic ok"><use href="#i-safe"/></svg><div><small>Pendiente</small><b>Secret scope</b></div><div>La llave y la contraseña de Databricks están en archivos del workspace</div><div><small>Acción</small>Moverlas a un secret scope y leerlas con <code>dbutils.secrets</code></div></div>
+      <div class="row"><svg class="ic cl"><use href="#i-repo"/></svg><div><small>Pendiente</small><b>Commits en maximus-odoo-dev</b></div><div><code>refresh_dump.sh</code>, <code>grants_databricks.sql</code>, afinado del compose y <code>.gitignore</code> sin subir</div><div><small>Acción</small>Probar refresh_dump (~25 min de Odoo caído), manifiesto y commit</div></div>
+      <div class="row"><svg class="ic no"><use href="#i-user"/></svg><div><small>Pendiente</small><b>Usuario ubuntu</b></div><div>De fábrica, en el grupo sudo y con shell</div><div><small>Acción</small>Comprobar que no tiene candado ni contraseña y bloquearlo</div></div>
+      <div class="row"><svg class="ic lo"><use href="#i-app"/></svg><div><small>Pendiente</small><b>Remote Control como servicio</b></div><div>Tras un reinicio hay que lanzarlo a mano</div><div><small>Acción</small>Servicio systemd</div></div>
+      <div class="row"><svg class="ic cl"><use href="#i-repo"/></svg><div><small>Pendiente</small><b>Repo de magnos_lakehouse</b></div><div>Solo existe en veritas, sin copia remota</div><div><small>Acción</small>Crear el repo en GitHub (con su propia deploy key)</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- REPASO -->
+<section class="s full" aria-label="Repaso">
+  <div>
+    <p class="k">Repaso activo</p>
+    <h2>Ponte a prueba: responde antes de girar la tarjeta</h2>
+    <p class="mut">Pulsa cada tarjeta para ver la respuesta.</p>
+    <div class="flip" id="flip"></div>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section class="s full" aria-label="Ideas clave">
+  <div>
+    <p class="k">Para llevarte</p>
+    <h2>Seis ideas en seis líneas</h2>
+    <div class="rows">
+      <div class="card"><svg class="ic ok"><use href="#i-badge"/></svg><div><b>Mínimo privilegio</b>databricks y databricks_ro solo pueden lo justo.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-layers"/></svg><div><b>Capas</b>firewall, portero, usuario, rol.</div></div>
+      <div class="card"><svg class="ic no"><use href="#i-door"/></svg><div><b>Una puerta</b>el 22; lo demás, en 127.0.0.1.</div></div>
+      <div class="card"><svg class="ic cl"><use href="#i-repo"/></svg><div><b>.gitignore</b>secretos, dumps y Enterprise nunca en Git.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-key"/></svg><div><b>Secretos</b>de la terminal al destino; si pasan por un chat, se rotan.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-safe"/></svg><div><b>Siguiente paso</b>secret scope en Databricks.</div></div>
+    </div>
+    <p class="mut" style="margin-top:14px">Siguiente: Tema 11 · Chuleta de comandos y glosario.</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="nav" aria-label="Navegación">
+  <button id="prev" type="button">← Anterior</button>
+  <span id="cnt">1 / 1</span>
+  <button id="next" type="button">Siguiente →</button>
+</nav>
+
+<script>
+{
+  const Q = [
+      [
+          "¿Qué es el principio de mínimo privilegio? Pon un ejemplo del lab.",
+          "Dar a cada quien solo los permisos que necesita. Ejemplo: databricks solo abre un túnel a Postgres y databricks_ro solo lee."
+      ],
+      [
+          "¿Para qué sirve .gitignore?",
+          "Para que Git ignore archivos que no deben subirse: credenciales, dumps, addons-prod."
+      ],
+      [
+          "Se te escapa una contraseña en un chat. ¿Qué haces?",
+          "Rotarla (cambiarla) y copiar la nueva directamente de la terminal al destino."
+      ],
+      [
+          "¿Qué es un secret scope y por qué es mejor que un archivo en el workspace?",
+          "La caja fuerte de Databricks para secretos: no se ven en claro ni se copian por accidente con el código."
+      ],
+      [
+          "¿Por qué refresh_dump.sh y los grants aún no están en Git?",
+          "Porque refresh_dump.sh está reescrito pero sin probar; se subirá todo junto tras la prueba real."
+      ],
+      [
+          "¿Qué tiene de raro el usuario ubuntu?",
+          "Viene de fábrica, está en el grupo sudo y tiene shell: hay que comprobar que no tiene acceso y bloquearlo."
+      ]
+  ];
+  const esc = t => t.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  const flip = document.getElementById("flip");
+  flip.innerHTML = Q.map((q, i) => `<button class="fc" type="button" id="fc${i}" aria-expanded="false"><span class="q">${i + 1}. ${esc(q[0])}</span><span class="a">${esc(q[1])}</span><span class="h">Pulsa para ver la respuesta</span></button>`).join("");
+  flip.addEventListener("click", e => {
+    const b = e.target.closest(".fc");
+    if (!b) return;
+    b.classList.toggle("on");
+    b.setAttribute("aria-expanded", b.classList.contains("on"));
+  });
+
+  // ventanas del edificio (diapositiva 4)
+  const win = document.getElementById("win");
+  if (win) {
+  let w = "";
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) {
+    const hi = r === 2 && c === 3;
+    w += `<rect x="${272 + c * 68}" y="${52 + r * 62}" width="50" height="40" rx="4" fill="${hi ? "#f7e463" : "#1a2860"}" stroke="${hi ? "#f7e463" : "#2a3a7a"}" stroke-width="2"/>`;
+  }
+  win.innerHTML = w;
+  }
+
+  const deck = document.getElementById("deck");
+  const slides = [...deck.querySelectorAll(".s")];
+  const prev = document.getElementById("prev");
+  const next = document.getElementById("next");
+  const cnt = document.getElementById("cnt");
+  const bar = document.getElementById("bar");
+  const cur = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const n = Math.max(0, Math.min(slides.length - 1, i));
+    deck.scrollTo({ left: n * deck.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  const paint = () => {
+    const i = cur();
+    cnt.textContent = `${i + 1} / ${slides.length}`;
+    bar.style.width = `${((i + 1) / slides.length) * 100}%`;
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+  };
+  prev.addEventListener("click", () => go(cur() - 1));
+  next.addEventListener("click", () => go(cur() + 1));
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(cur() + 1); }
+    if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(cur() - 1); }
+  });
+  let t;
+  deck.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(paint, 60); });
+  const ro = new ResizeObserver(() => { paint(); });
+  ro.observe(deck);
+  paint();
+  deck.focus();
+}
+</script>
+</body>
+</html>

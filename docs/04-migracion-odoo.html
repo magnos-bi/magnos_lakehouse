@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migración de Odoo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, clear, one idea per slide
+   IDEA a weather-chart style field guide: each concept drawn as the real-world object it behaves like
+   PICTURE one custom diagram per slide, built from a fixed icon set (PC, cloud server, user, key, padlock...)
+   COLOUR navy ground; teal = your machine, periwinkle = the cloud, yellow = security/OK, red = blocked
+   TYPE Red Hat Display 800 for titles + Red Hat Text for body, Red Hat Mono for commands
+   LAYOUT horizontal snap deck; text column left, diagram right; stacked on phones */
+:root{color-scheme:dark;--bg:#0b1433;--pan:#131f4a;--pan2:#1a2860;--ink:#eef2ff;--mut:#a9b4dd;--lo:#4fc1c6;--cl:#8c9bff;--ok:#f7e463;--no:#e8452c;--line:#2a3a7a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Red Hat Text",system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(3vw,16px);border-bottom:1px solid var(--line)}
+header b{font:700 15px "Red Hat Display",sans-serif;color:var(--mut)}
+.prog{flex:1;max-width:340px;height:6px;background:var(--pan2);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.deck{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:none}
+.deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(18px,3vw,44px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:clamp(18px,3vw,48px);align-items:center;align-content:center}
+.s.full{grid-template-columns:minmax(0,1fr);align-content:start;max-width:1240px;margin:0 auto;width:100%}
+h1,h2{font-family:"Red Hat Display",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(36px,5.5vw,64px)}
+h2{font-size:clamp(28px,3.6vw,44px)}
+.k{font:700 14px "Red Hat Display",sans-serif;color:var(--ok);margin:0 0 8px}
+p{margin:0 0 12px;max-width:62ch}
+ul,ol{margin:0 0 12px;padding-left:1.2em}
+li{margin:4px 0}
+.mut{color:var(--mut)}
+.lo{color:var(--lo)}.cl{color:var(--cl)}.ok{color:var(--ok)}.no{color:var(--no)}
+code,.mono{font-family:"Red Hat Mono",monospace;font-size:.92em;overflow-wrap:anywhere}
+code{background:var(--pan2);padding:1px 6px;border-radius:5px}
+pre{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:0 0 12px;font:15px/1.5 "Red Hat Mono",monospace}
+.note{border-left:4px solid var(--ok);background:var(--pan);padding:10px 14px;border-radius:0 10px 10px 0;margin:10px 0}
+.note.bad{border-color:var(--no)}
+figure{margin:0}
+.pic svg{width:100%;height:auto;max-height:68vh;display:block}
+svg text{fill:var(--ink);font-family:"Red Hat Text",sans-serif;font-size:20px}
+svg .ts{font-size:16px;fill:var(--mut)}
+svg .tb{font-size:24px;font-weight:700;font-family:"Red Hat Display",sans-serif}
+svg .m{text-anchor:middle}
+svg .tm{font-family:"Red Hat Mono",monospace;font-size:17px}
+.ic{width:1.6em;height:1.6em;vertical-align:-.45em;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:10px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;gap:14px;align-items:flex-start}
+.card .ic{width:44px;height:44px}
+.card b{display:block;font-family:"Red Hat Display",sans-serif;font-size:18px;margin-bottom:2px}
+.rows{display:grid;gap:12px;margin-top:8px}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.row .ic{width:48px;height:48px}
+.row small{display:block;color:var(--mut);font-size:13px}
+.cmd{font:500 clamp(20px,3vw,34px) "Red Hat Mono",monospace;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-start;margin:18px 0 22px}
+.cmd span{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cmd.sm{font-size:clamp(15px,2vw,24px)}
+.cmd em{font:500 14px "Red Hat Text",sans-serif;font-style:normal;padding:3px 8px;border-radius:6px;text-align:center;max-width:16ch}
+.cmd .a{color:var(--lo)}.cmd .a em{background:color-mix(in srgb,var(--lo) 20%,transparent)}
+.cmd .b{color:var(--cl)}.cmd .b em{background:color-mix(in srgb,var(--cl) 20%,transparent)}
+.cmd .c{color:var(--ok)}.cmd .c em{background:color-mix(in srgb,var(--ok) 20%,transparent)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500}
+.scroll{overflow-x:auto}
+.flip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.fc{font:inherit;color:inherit;text-align:left;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:150px;cursor:pointer;display:flex;flex-direction:column;gap:10px}
+.fc:hover{border-color:var(--cl)}
+.fc:focus-visible,.nav button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.fc .q{font-weight:700}
+.fc .a{display:none;color:var(--ok)}
+.fc.on .a{display:block}
+.fc .h{font-size:13px;color:var(--mut);margin-top:auto}
+.fc.on .h{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;margin-top:8px}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 16px;border-top:1px solid var(--line)}
+.nav button{font:700 15px "Red Hat Display",sans-serif;color:var(--bg);background:var(--ok);border:0;border-radius:10px;min-height:44px;min-width:110px;padding:0 16px;cursor:pointer}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav span{color:var(--mut);font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
+.tok{animation:go 3.2s linear infinite}
+@keyframes go{from{transform:translateX(0)}to{transform:translateX(320px)}}
+.tok2{animation:back 3.2s linear infinite}
+@keyframes back{from{transform:translateX(0)}to{transform:translateX(-320px)}}
+@media(prefers-reduced-motion:reduce){.tok,.tok2{animation:none}.prog i{transition:none}}
+@media(max-width:820px){.s{grid-template-columns:minmax(0,1fr);align-content:start}.pic{order:-1}.pic svg{max-height:42vh}.row{grid-template-columns:44px minmax(0,1fr)}.row>div:nth-child(n+3){grid-column:2}}
+
+/* móvil y tableta: altura real de pantalla, cabecera compacta, enlace al índice */
+html,body{height:100dvh}
+.home{display:inline-flex;align-items:center;gap:6px;flex:none;font:700 14px "Red Hat Display",sans-serif;color:var(--bg);background:var(--lo);border-radius:9px;padding:0 12px;min-height:36px;text-decoration:none}
+.home:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+header b{flex:1}
+.nav{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+@media(max-width:600px){body{font-size:16px}header{flex-wrap:wrap;gap:8px 10px;padding:8px 14px}header b{font-size:13px;flex-basis:calc(100% - 110px)}.prog{order:3;flex-basis:100%;max-width:none;height:4px}.nav{gap:8px}.nav button{min-width:0;flex:1;font-size:14px}.nav span{min-width:52px;font-size:14px}}
+</style>
+</head>
+<body>
+<header><a class="home" href="index.html" aria-label="Volver al índice de temas">← Índice</a><b>Lab Magnos · Tema 4 · Migración de Odoo dev desde WSL</b><div class="prog"><i id="bar"></i></div></header>
+
+<!-- Iconos y flechas reutilizables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="aT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4fc1c6"/></marker>
+<marker id="aC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c9bff"/></marker>
+<marker id="aY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f7e463"/></marker>
+<marker id="aR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e8452c"/></marker>
+<symbol id="i-pc" viewBox="0 0 64 64"><rect x="5" y="8" width="54" height="36" rx="4" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><path d="M32 44v9M20 55h24" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M12 15h40" stroke="currentColor" stroke-opacity=".5" stroke-width="2"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 64 64"><path d="M15 30h33a9 9 0 0 0 0-18 13 13 0 0 0-25-3 10 10 0 0 0-8 21z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><rect x="13" y="34" width="38" height="11" rx="2.5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><rect x="13" y="48" width="38" height="11" rx="2.5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="39.5" r="2" fill="currentColor"/><circle cx="20" cy="53.5" r="2" fill="currentColor"/><path d="M28 39.5h16M28 53.5h16" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-user" viewBox="0 0 64 64"><circle cx="32" cy="20" r="11" fill="currentColor"/><path d="M10 60c0-13 10-22 22-22s22 9 22 22z" fill="currentColor"/></symbol>
+<symbol id="i-crown" viewBox="0 0 64 32"><path d="M8 28L4 6l16 10L32 2l12 14 16-10-4 22z" fill="currentColor"/></symbol>
+<symbol id="i-key" viewBox="0 0 64 64"><circle cx="19" cy="32" r="12" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="4"/><circle cx="19" cy="32" r="4" fill="currentColor"/><path d="M31 32h28M50 32v10M57 32v7" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-lock" viewBox="0 0 64 64"><path d="M21 28v-8a11 11 0 0 1 22 0v8" fill="none" stroke="currentColor" stroke-width="4"/><rect x="12" y="28" width="40" height="30" rx="5" fill="currentColor"/><circle cx="32" cy="40" r="4" fill="#0b1433"/><path d="M32 42v8" stroke="#0b1433" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-open" viewBox="0 0 64 64"><path d="M21 28v-8a11 11 0 0 1 21-4" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><rect x="12" y="28" width="40" height="30" rx="5" fill="currentColor"/><circle cx="32" cy="40" r="4" fill="#0b1433"/><path d="M32 42v8" stroke="#0b1433" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-db" viewBox="0 0 64 64"><path d="M13 13v38c0 4 8.5 7 19 7s19-3 19-7V13" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3"/><ellipse cx="32" cy="13" rx="19" ry="7" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="3"/><path d="M13 26c0 4 8.5 7 19 7s19-3 19-7M13 39c0 4 8.5 7 19 7s19-3 19-7" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 64 64"><path d="M32 5l22 8v17c0 14-10 24-22 29C20 54 10 44 10 30V13z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M22 32l7 7 13-14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-door" viewBox="0 0 64 100"><rect x="6" y="4" width="52" height="92" rx="4" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3.5"/><rect x="14" y="12" width="36" height="30" rx="2" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="2"/><circle cx="48" cy="56" r="3.5" fill="currentColor"/></symbol>
+<symbol id="i-repo" viewBox="0 0 64 64"><path d="M6 14h18l5 6h29v34H6z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="32" r="3.5" fill="currentColor"/><circle cx="24" cy="46" r="3.5" fill="currentColor"/><circle cx="40" cy="36" r="3.5" fill="currentColor"/><path d="M24 35v8M40 39c0 5-8 4-14 6" fill="none" stroke="currentColor" stroke-width="2.5"/></symbol>
+<symbol id="i-compute" viewBox="0 0 64 64"><path d="M14 44h36a10 10 0 0 0 0-20 14 14 0 0 0-27-3 11 11 0 0 0-9 23z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="34" cy="34" r="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M34 24v4M34 40v4M24 34h4M40 34h4M27 27l3 3M38 38l3 3M41 27l-3 3M30 38l-3 3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M22 52h24M26 58h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-app" viewBox="0 0 64 64"><rect x="5" y="9" width="54" height="46" rx="4" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><path d="M5 20h54" stroke="currentColor" stroke-width="3"/><circle cx="12" cy="14.5" r="2" fill="currentColor"/><circle cx="19" cy="14.5" r="2" fill="currentColor"/><rect x="12" y="27" width="18" height="20" rx="2" fill="currentColor" fill-opacity=".5"/><path d="M36 29h16M36 37h16M36 45h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-env" viewBox="0 0 64 64"><rect x="5" y="14" width="54" height="36" rx="4" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3"/><path d="M5 16l27 19 27-19" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="36" r="6" fill="currentColor"/></symbol>
+<symbol id="i-book" viewBox="0 0 64 64"><rect x="12" y="5" width="42" height="54" rx="4" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3"/><path d="M20 5v54" stroke="currentColor" stroke-width="3"/><path d="M27 18h19M27 27h19M27 36h13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-badge" viewBox="0 0 64 64"><rect x="7" y="14" width="50" height="38" rx="5" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3"/><circle cx="22" cy="31" r="6" fill="currentColor"/><path d="M14 45c1-5 4-7 8-7s7 2 8 7M36 27h14M36 35h10" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M26 14V7h12v7" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+<symbol id="i-finger" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 46c-2-5-3-10-2-15 2-9 9-15 17-15s15 7 15 16c0 4-1 8-3 12"/><path d="M24 50c-2-5-3-10-2-15 1-6 5-10 11-10s10 5 10 11c0 5-1 10-4 14"/><path d="M31 54c-2-6-3-12-2-17 0-3 2-5 4-5s4 2 4 5c0 6-1 12-4 17"/><path d="M12 28c3-12 12-19 21-19 7 0 13 3 17 8"/></g></symbol>
+<symbol id="i-safe" viewBox="0 0 64 64"><rect x="6" y="8" width="52" height="48" rx="5" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3"/><circle cx="30" cy="32" r="12" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="30" cy="32" r="3" fill="currentColor"/><path d="M30 20v4M30 40v4M18 32h4M38 32h4M50 24v16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M12 56v4M52 56v4" stroke="currentColor" stroke-width="3"/></symbol>
+<symbol id="i-box" viewBox="0 0 100 60"><rect x="3" y="3" width="94" height="54" rx="3" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="3"/><path d="M17 9v42M31 9v42M45 9v42M59 9v42M73 9v42M87 9v42" stroke="currentColor" stroke-opacity=".55" stroke-width="2.5"/></symbol>
+<symbol id="i-phone" viewBox="0 0 64 64"><path d="M14 10c3-3 8-3 10 1l5 9c1 3 0 5-2 7l-3 3c3 6 8 11 14 14l3-3c2-2 4-3 7-2l9 5c4 2 4 7 1 10l-4 4c-4 4-12 3-22-4C21 47 13 38 9 29 5 21 6 15 10 11z" fill="currentColor"/></symbol>
+<symbol id="i-bot" viewBox="0 0 64 64"><rect x="14" y="18" width="36" height="28" rx="6" fill="currentColor"/><circle cx="25" cy="31" r="4" fill="#0b1433"/><circle cx="39" cy="31" r="4" fill="#0b1433"/><path d="M32 18V9M24 46v9M40 46v9" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="8" r="3.5" fill="currentColor"/></symbol>
+<symbol id="i-plug" viewBox="0 0 64 64"><path d="M22 6v14M42 6v14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M14 20h36v10a18 18 0 0 1-36 0z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3.5"/><path d="M32 48v10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-chart" viewBox="0 0 64 64"><path d="M8 56h50" stroke="currentColor" stroke-width="3"/><rect x="12" y="34" width="9" height="20" fill="currentColor" fill-opacity=".5"/><rect x="27" y="22" width="9" height="32" fill="currentColor" fill-opacity=".7"/><rect x="42" y="10" width="9" height="44" fill="currentColor"/></symbol>
+<symbol id="i-clock" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3.5"/><path d="M32 16v17l11 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-layers" viewBox="0 0 64 64"><path d="M32 8l26 12-26 12L6 20z" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M6 32l26 12 26-12M6 44l26 12 26-12" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></symbol>
+<symbol id="i-term" viewBox="0 0 64 64"><rect x="5" y="9" width="54" height="46" rx="5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><path d="M15 26l9 7-9 7M29 42h18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-buoy" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="none" stroke="currentColor" stroke-width="12"/><g stroke="#eef2ff" stroke-width="12"><path d="M32 7v10M32 47v10M7 32h10M47 32h10"/></g><circle cx="32" cy="32" r="13" fill="none" stroke="currentColor" stroke-width="1"/></symbol>
+<symbol id="i-tag" viewBox="0 0 64 64"><path d="M6 10h26l26 26-22 22L6 32z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="19" cy="22" r="5" fill="currentColor"/></symbol>
+
+</defs>
+</svg>
+
+<main class="deck" id="deck" tabindex="0" aria-label="Diapositivas">
+<!-- PORTADA -->
+<section class="s" aria-label="Portada">
+  <div>
+    <p class="k">Bitácora del lab Magnos · 5 de diciembre de 2026</p>
+    <h1>Tema 4 · La mudanza de Odoo dev: de WSL a veritas</h1>
+    <p>Cómo nos llevamos Odoo 16 Enterprise y su base <code>maximus</code> del Ubuntu de tu PC al servidor, qué viajó por Git, qué viajó en camión, y qué tropiezos hubo por el camino.</p>
+    <p class="mut">Pasa de diapositiva con las flechas ← → del teclado, los botones de abajo o deslizando el dedo en el móvil.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Mudanza de Odoo desde el PC con WSL hasta veritas">
+    <use href="#i-pc" x="20" y="120" width="190" height="190" style="color:var(--mut)"/>
+    <text x="115" y="340" class="m">WSL en tu PC</text>
+    <text x="115" y="366" class="m ts">(dado de baja)</text>
+    <use href="#i-box" x="270" y="170" width="200" height="120" style="color:var(--ok)"/>
+    <text x="370" y="320" class="m">Odoo + maximus</text>
+    <path d="M215 230 H262 M478 230 H545" stroke="#f7e463" stroke-width="4" marker-end="url(#aY)"/>
+    <use href="#i-cloud" x="550" y="110" width="210" height="210" style="color:var(--cl)"/>
+    <text x="655" y="350" class="m">veritas</text>
+  </svg></figure>
+</section>
+
+<!-- OBJETIVOS -->
+<section class="s full" aria-label="Objetivos">
+  <div>
+    <p class="k">Antes de empezar</p>
+    <h2>Al terminar sabrás explicar…</h2>
+    <div class="grid">
+      <div class="card"><svg class="ic ok"><use href="#i-key"/></svg><div><b>La deploy key</b>cómo veritas entra en GitHub.</div></div>
+      <div class="card"><svg class="ic cl"><use href="#i-repo"/></svg><div><b>Git y rsync</b>qué viaja por cada camino.</div></div>
+      <div class="card"><svg class="ic cl"><use href="#i-db"/></svg><div><b>La restauración</b>y por qué hizo falta Postgres 16.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-chart"/></svg><div><b>ANALYZE</b>las estadísticas que necesita Postgres.</div></div>
+      <div class="card"><svg class="ic no"><use href="#i-app"/></svg><div><b>El atasco de estilos</b>una petición mejor que cuarenta.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-shield"/></svg><div><b>La decisión B</b>el lab sin llaves de producción.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- DOS CAMINOS -->
+<section class="s" aria-label="Git y rsync">
+  <div>
+    <p class="k">1 · El plan</p>
+    <h2>Dos caminos: el código por Git, lo pesado y secreto por rsync</h2>
+    <p>Una mudanza bien hecha separa las cosas: los papeles importantes van en el coche contigo; los muebles, en camión.</p>
+    <ul>
+      <li><b class="cl">Por Git</b> (GitHub): el repo <code>maximus-odoo-dev</code>, rama <code>refactor/canon</code>. Scripts, módulos propios, <code>docker-compose.yml</code>, documentación.</li>
+      <li><b class="ok">Por rsync</b> (copia directa por SSH): lo que <b>no</b> debe estar en Git:
+        <ul>
+          <li><code>addons-prod/</code>: el código Enterprise y de terceros, espejo de producción.</li>
+          <li><code>backups/maximus.dump</code>: 530 MB de datos.</li>
+          <li><code>config/.credenciales-dev</code>: contraseñas.</li>
+        </ul></li>
+    </ul>
+    <p class="note">rsync copió primero solo el <b>acceso directo</b> del dump (un enlace simbólico). Con <code>rsync -L</code> sigue el enlace y copia el archivo real.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="El código viaja por GitHub y los datos por rsync">
+    <use href="#i-pc" x="20" y="160" width="140" height="140" style="color:var(--mut)"/>
+    <text x="90" y="325" class="m ts">WSL</text>
+    <use href="#i-repo" x="330" y="30" width="130" height="130" style="color:var(--cl)"/>
+    <text x="395" y="180" class="m">GitHub</text>
+    <path d="M165 200 C 230 120, 280 100, 325 100 M465 100 C 520 100, 570 140, 610 190" stroke="#8c9bff" stroke-width="3" fill="none" marker-end="url(#aC)"/>
+    <text x="230" y="120" class="ts">código</text>
+    <use href="#i-box" x="300" y="280" width="190" height="110" style="color:var(--ok)"/>
+    <text x="395" y="415" class="m ts">addons-prod · dump · credenciales</text>
+    <path d="M165 260 C 220 330, 250 335, 295 335 M495 335 C 550 335, 580 300, 610 270" stroke="#f7e463" stroke-width="3" fill="none" marker-end="url(#aY)"/>
+    <text x="215" y="365" class="ts" style="fill:var(--ok)">rsync</text>
+    <use href="#i-cloud" x="610" y="140" width="170" height="170" style="color:var(--cl)"/>
+    <text x="695" y="335" class="m">veritas</text>
+  </svg></figure>
+</section>
+
+<!-- DEPLOY KEY -->
+<section class="s" aria-label="La deploy key">
+  <div>
+    <p class="k">2 · Acceso a GitHub</p>
+    <h2>Una deploy key: la llave de veritas para un solo repo</h2>
+    <p>Para que veritas pueda hacer <code>git pull</code> y <code>git push</code>, necesita su propia llave. Una <b>deploy key</b> es un candado que pones en <b>un solo repositorio</b>, no en toda tu cuenta de GitHub.</p>
+<pre>ssh-keygen -t ed25519 -C "lab-vps-deploy" -f ~/.ssh/id_repo_odoo</pre>
+    <ul>
+      <li>La privada se queda en veritas; la <code>.pub</code> se pega en GitHub → repo → Settings → Deploy keys.</li>
+      <li>Con <b>Allow write access</b> marcado: veritas es ahora el entorno principal y tiene que poder subir cambios.</li>
+    </ul>
+    <p>En <code>~/.ssh/config</code> se dice qué llave usar con GitHub:</p>
+<pre>Host github.com
+    User git
+    IdentityFile ~/.ssh/id_repo_odoo
+    IdentitiesOnly yes</pre>
+    <p class="mut">No se abrió ningún puerto: veritas <b>sale</b> hacia GitHub, y lo que sale está permitido.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="veritas abre solo el repo maximus-odoo-dev con su deploy key">
+    <use href="#i-cloud" x="20" y="130" width="170" height="170" style="color:var(--cl)"/>
+    <text x="105" y="325" class="m">veritas</text>
+    <use href="#i-key" x="130" y="240" width="70" height="70" style="color:var(--ok)"/>
+    <path d="M210 215 H330" stroke="#f7e463" stroke-width="3" marker-end="url(#aY)"/>
+    <text x="270" y="200" class="m ts">sale (permitido)</text>
+    <rect x="340" y="40" width="440" height="380" rx="20" fill="#131f4a" stroke="#8c9bff" stroke-width="3"/>
+    <text x="560" y="78" class="m tb">GitHub · magnos-bi</text>
+    <use href="#i-door" x="390" y="110" width="110" height="180" style="color:var(--cl)"/>
+    <use href="#i-open" x="420" y="200" width="50" height="50" style="color:var(--ok)"/>
+    <text x="445" y="320" class="m ts">maximus-odoo-dev</text>
+    <use href="#i-door" x="520" y="110" width="110" height="180" style="color:var(--mut)"/>
+    <use href="#i-lock" x="550" y="200" width="50" height="50" style="color:var(--no)"/>
+    <text x="575" y="320" class="m ts">otro repo</text>
+    <use href="#i-door" x="650" y="110" width="110" height="180" style="color:var(--mut)"/>
+    <use href="#i-lock" x="680" y="200" width="50" height="50" style="color:var(--no)"/>
+    <text x="705" y="320" class="m ts">otro más</text>
+    <text x="560" y="380" class="m ts">la deploy key solo abre su repo</text>
+  </svg></figure>
+</section>
+
+<!-- PUERTOS -->
+<section class="s" aria-label="Puertos en localhost">
+  <div>
+    <p class="k">3 · Antes de arrancar</p>
+    <h2>Primer cambio en veritas: puertos solo en 127.0.0.1</h2>
+    <p>El <code>docker-compose.yml</code> de WSL publicaba los puertos abiertos a todo. En tu PC no importaba; en un servidor de Internet, sí: Docker se salta el firewall (tema 1).</p>
+<pre>db:
+  ports:
+    - "127.0.0.1:5432:5432"
+odoo:
+  ports:
+    - "127.0.0.1:8069:8069"</pre>
+    <p>Es el commit <code>c176464</code>, el primero que subió veritas con su deploy key.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Odoo y Postgres escuchando solo dentro de veritas">
+    <rect x="200" y="40" width="580" height="380" rx="20" fill="#131f4a" stroke="#8c9bff" stroke-width="3"/>
+    <text x="490" y="78" class="m tb">veritas</text>
+    <rect x="180" y="40" width="22" height="380" fill="#b8402a"/>
+    <use href="#i-box" x="260" y="150" width="200" height="120" style="color:var(--lo)"/>
+    <text x="360" y="300" class="m">odoo · 127.0.0.1:8069</text>
+    <use href="#i-box" x="530" y="150" width="200" height="120" style="color:var(--ok)"/>
+    <text x="630" y="300" class="m">db · 127.0.0.1:5432</text>
+    <circle cx="490" cy="215" r="200" fill="none" stroke="#f7e463" stroke-width="2" stroke-dasharray="8 8" opacity=".5"/>
+    <use href="#i-bot" x="40" y="180" width="70" height="70" style="color:var(--no)"/>
+    <path d="M115 215 L170 215" stroke="#e8452c" stroke-width="3" marker-end="url(#aR)"/>
+    <text x="80" y="290" class="m ts" style="fill:var(--no)">desde fuera: no</text>
+  </svg></figure>
+</section>
+
+<!-- POSTGRES 16 -->
+<section class="s" aria-label="Restaurar con Postgres 16">
+  <div>
+    <p class="k">4 · Restaurar la base</p>
+    <h2>El dump venía de Postgres 16; el contenedor era 15</h2>
+    <p>Un <b>dump</b> es una foto de la base de datos en un archivo. El de producción se sacó con <code>pg_dump</code> 16, y el <code>pg_restore</code> del contenedor <code>db</code> (Postgres 15) no lo entendía:</p>
+<pre>pg_restore: error: unsupported version (1.15) in file header</pre>
+    <p>Es como un documento de Word 2024 que un Word 2019 no abre. La solución: un <b>contenedor postgres:16 de un solo uso</b> como "lector", conectado a la red de compose, que lee el dump y escribe en el Postgres 15.</p>
+<pre>docker run --rm --network maximus-odoo-dev_default \
+  -v $PWD/backups:/b postgres:16 \
+  pg_restore -h db -U odoo -d maximus -j 4 /b/maximus.dump</pre>
+    <p class="mut">Tardó unos 18 minutos. Los únicos errores fueron de roles de producción que en el lab no existen (<code>powerbi_ro</code>, <code>maximus_agent</code>): esperables.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Un contenedor postgres 16 lee el dump y lo escribe en la base 15">
+    <use href="#i-book" x="20" y="150" width="120" height="120" style="color:var(--ok)"/>
+    <text x="80" y="295" class="m">maximus.dump</text>
+    <text x="80" y="320" class="m ts">formato de PG 16</text>
+    <path d="M145 210 H245" stroke="#f7e463" stroke-width="3" marker-end="url(#aY)"/>
+    <use href="#i-box" x="250" y="150" width="200" height="120" style="color:var(--ok)"/>
+    <text x="350" y="218" class="m tb" style="fill:#0b1433">pg 16</text>
+    <text x="350" y="295" class="m">lector de un solo uso</text>
+    <text x="350" y="320" class="m ts">--rm: se borra al terminar</text>
+    <path d="M455 210 H555" stroke="#f7e463" stroke-width="3" marker-end="url(#aY)"/>
+    <use href="#i-db" x="570" y="140" width="140" height="140" style="color:var(--cl)"/>
+    <text x="640" y="305" class="m">db (Postgres 15)</text>
+    <text x="640" y="330" class="m ts">base maximus</text>
+    <text x="400" y="420" class="m ts">~18 min · solo errores de roles de producción</text>
+  </svg></figure>
+</section>
+
+<!-- SANEADO + ANALYZE -->
+<section class="s" aria-label="Saneado y ANALYZE">
+  <div>
+    <p class="k">4 · Restaurar la base</p>
+    <h2>Después del restore: sanear y dar estadísticas</h2>
+    <ol>
+      <li><b>Saneado</b> con <code>scripts/sql/post_restore_dev.sql</code>: apaga los crons y los servidores de correo para que el Odoo de pruebas <b>no mande emails a clientes reales</b>, y deja un usuario administrador de pruebas para entrar.</li>
+      <li><b>Módulos de desarrollo</b>: se reinstalan <code>maximus_tablero</code> y <code>maximus_planificacion_financiera</code>.</li>
+      <li><b>ANALYZE</b>: Postgres decide cómo ejecutar cada consulta mirando estadísticas de las tablas. Una base recién restaurada <b>no tiene</b>: el tablero tardaba muchísimo. Con ANALYZE, bajó a segundos.</li>
+    </ol>
+    <p class="note">ANALYZE es como darle al GPS el mapa del tráfico: sin él, elige rutas a ciegas.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Sin estadísticas el planificador va a ciegas; con ANALYZE elige la ruta corta">
+    <text x="200" y="40" class="m tb" style="fill:var(--no)">Sin ANALYZE</text>
+    <circle cx="80" cy="120" r="16" fill="#4fc1c6"/><circle cx="320" cy="360" r="16" fill="#f7e463"/>
+    <path d="M80 136 C 60 260, 200 200, 180 300 S 320 250, 310 345" stroke="#e8452c" stroke-width="4" fill="none" stroke-dasharray="10 6"/>
+    <text x="200" y="420" class="m ts">ruta a ciegas: lento</text>
+    <path d="M400 30 V440" stroke="#2a3a7a" stroke-width="2" stroke-dasharray="6 6"/>
+    <text x="600" y="40" class="m tb" style="fill:var(--ok)">Con ANALYZE</text>
+    <circle cx="480" cy="120" r="16" fill="#4fc1c6"/><circle cx="720" cy="360" r="16" fill="#f7e463"/>
+    <path d="M492 132 L708 348" stroke="#f7e463" stroke-width="5"/>
+    <use href="#i-chart" x="600" y="110" width="80" height="80" style="color:var(--ok)"/>
+    <text x="600" y="420" class="m ts">ruta con mapa: segundos</text>
+  </svg></figure>
+</section>
+
+<!-- ATASCO SCSS -->
+<section class="s" aria-label="El atasco de estilos">
+  <div>
+    <p class="k">5 · Arrancar Odoo</p>
+    <h2>Una sola petición, con paciencia</h2>
+    <p>El saneado borra los estilos compilados de Odoo. La primera visita los vuelve a compilar (SCSS → CSS), y eso tarda 1–2 minutos.</p>
+    <p>El tropiezo: lanzamos muchas peticiones a la vez y <b>cada una empezó a compilar lo mismo</b> en paralelo. Odoo se atascó. Como una cocina donde cuarenta camareros piden el mismo plato a la vez y el cocinero empieza los cuarenta.</p>
+    <p class="note">La lección quedó en <code>refresh_dump.sh</code>: tras restaurar, <b>una</b> petición y esperar. Y en el primer login, no recargar la página.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Muchas peticiones a la vez atascan la compilación; una sola la resuelve">
+    <text x="200" y="40" class="m tb" style="fill:var(--no)">40 a la vez</text>
+    <g fill="#e8452c"><circle cx="70" cy="90" r="10"/><circle cx="110" cy="80" r="10"/><circle cx="150" cy="95" r="10"/><circle cx="190" cy="78" r="10"/><circle cx="230" cy="92" r="10"/><circle cx="270" cy="82" r="10"/><circle cx="310" cy="96" r="10"/><circle cx="90" cy="130" r="10"/><circle cx="130" cy="125" r="10"/><circle cx="170" cy="135" r="10"/><circle cx="210" cy="122" r="10"/><circle cx="250" cy="132" r="10"/><circle cx="290" cy="124" r="10"/></g>
+    <use href="#i-app" x="130" y="190" width="140" height="140" style="color:var(--no)"/>
+    <text x="200" y="365" class="m">Odoo atascado</text>
+    <path d="M400 30 V440" stroke="#2a3a7a" stroke-width="2" stroke-dasharray="6 6"/>
+    <text x="600" y="40" class="m tb" style="fill:var(--ok)">una sola</text>
+    <circle cx="600" cy="100" r="12" fill="#4fc1c6"/>
+    <path d="M600 115 V185" stroke="#4fc1c6" stroke-width="3" marker-end="url(#aT)"/>
+    <use href="#i-app" x="530" y="190" width="140" height="140" style="color:var(--ok)"/>
+    <text x="600" y="365" class="m">compila una vez</text>
+    <text x="600" y="392" class="m ts">~90 s y listo</text>
+  </svg></figure>
+</section>
+
+<!-- REFRESH DUMP + DECISIÓN B -->
+<section class="s" aria-label="Refrescar el dump y decisión B">
+  <div>
+    <p class="k">6 · El futuro</p>
+    <h2>Decisión B: el lab no guarda llaves de producción</h2>
+    <p>Cuando haga falta traer datos frescos de producción, el lab <b>no</b> se conecta a producción. El dump se saca desde tu PC con Windows y se sube:</p>
+    <ol>
+      <li>Windows: túnel de producción + pgAdmin → Backup (formato Custom).</li>
+      <li><code>scp</code> del archivo a <code>~/lab/maximus-odoo-dev/backups/</code>.</li>
+      <li>En veritas: <code>./scripts/refresh_dump.sh backups/&lt;archivo&gt;.dump</code>.</li>
+    </ol>
+    <p>El script hace todo lo que vimos: backup de seguridad, restore con Postgres 16, saneado, ANALYZE, módulos, re-saneado de crons, permisos de Databricks y arranque con una sola petición.</p>
+    <p class="note bad">Está <b>reescrito pero sin probar</b>: una prueba real deja Odoo caído unos 25 minutos. Hasta entonces, no se hace commit.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Producción solo conecta con tu PC; el lab recibe un archivo">
+    <use href="#i-cloud" x="20" y="40" width="150" height="150" style="color:var(--no)"/>
+    <text x="95" y="215" class="m">producción</text>
+    <use href="#i-pc" x="300" y="60" width="150" height="150" style="color:var(--lo)"/>
+    <text x="375" y="230" class="m">tu PC (Windows)</text>
+    <path d="M175 115 H290" stroke="#4fc1c6" stroke-width="3" marker-end="url(#aT)"/>
+    <text x="232" y="100" class="m ts">túnel + pgAdmin</text>
+    <use href="#i-book" x="335" y="270" width="80" height="80" style="color:var(--ok)"/>
+    <text x="375" y="370" class="m ts">archivo .dump</text>
+    <path d="M455 310 H580" stroke="#f7e463" stroke-width="3" marker-end="url(#aY)"/>
+    <text x="515" y="295" class="m tm ts">scp</text>
+    <use href="#i-cloud" x="590" y="220" width="170" height="170" style="color:var(--cl)"/>
+    <text x="675" y="415" class="m">veritas (lab)</text>
+    <path d="M610 230 L170 160" stroke="#e8452c" stroke-width="3" stroke-dasharray="10 6"/>
+    <text x="400" y="180" class="m tb" style="fill:var(--no)">✕</text>
+    <text x="440" y="250" class="ts" style="fill:var(--no)">el lab no tiene llaves de producción</text>
+  </svg></figure>
+</section>
+
+<!-- BAJA WSL -->
+<section class="s" aria-label="Baja de WSL">
+  <div>
+    <p class="k">7 · Cerrar la casa vieja</p>
+    <h2>Antes de dar de baja WSL, respaldo y revisión</h2>
+    <ul>
+      <li>Se revisó qué había en WSL que no estuviera en Git: requerimientos, salidas, carpetas de trabajo. Se trajeron a veritas.</li>
+      <li>Las llaves de WSL se guardaron en <code>C:\Users\PC\.ssh\ssh-respaldo-wsl</code>.</li>
+      <li>Respaldo completo: <code>wsl --export</code> → <code>C:\Users\PC\respaldo-ubuntu.tar</code> (11,3 GB).</li>
+      <li>Baja: <code>wsl --unregister Ubuntu</code>. Se liberó la RAM y el disco que WSL reservaba en tu PC.</li>
+      <li>La llave temporal que usamos para copiar (<code>wsl-temporal</code>) se borró de veritas.</li>
+    </ul>
+    <p class="note">Desde el 5 de diciembre, <b>veritas es el único entorno de desarrollo</b>.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="WSL se empaqueta en un respaldo y se da de baja">
+    <use href="#i-pc" x="40" y="80" width="170" height="170" style="color:var(--mut)"/>
+    <text x="125" y="275" class="m">WSL Ubuntu</text>
+    <path d="M220 165 H330" stroke="#f7e463" stroke-width="3" marker-end="url(#aY)"/>
+    <text x="275" y="150" class="m tm ts">wsl --export</text>
+    <use href="#i-safe" x="340" y="80" width="170" height="170" style="color:var(--ok)"/>
+    <text x="425" y="275" class="m">respaldo-ubuntu.tar</text>
+    <text x="425" y="300" class="m ts">11,3 GB en tu PC</text>
+    <path d="M125 300 V350" stroke="#e8452c" stroke-width="3" marker-end="url(#aR)"/>
+    <text x="125" y="390" class="m tm ts" style="fill:var(--no)">wsl --unregister</text>
+    <use href="#i-cloud" x="590" y="100" width="170" height="170" style="color:var(--cl)"/>
+    <text x="675" y="300" class="m">veritas</text>
+    <text x="675" y="326" class="m ts">único entorno dev</text>
+  </svg></figure>
+</section>
+
+<!-- REPASO -->
+<section class="s full" aria-label="Repaso">
+  <div>
+    <p class="k">Repaso activo</p>
+    <h2>Ponte a prueba: responde antes de girar la tarjeta</h2>
+    <p class="mut">Pulsa cada tarjeta para ver la respuesta.</p>
+    <div class="flip" id="flip"></div>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section class="s full" aria-label="Siete ideas">
+  <div>
+    <p class="k">Para llevarte</p>
+    <h2>Siete ideas en siete líneas</h2>
+    <div class="rows">
+      <div class="card"><svg class="ic cl"><use href="#i-repo"/></svg><div><b>Dos caminos</b>código por Git; datos, Enterprise y secretos por rsync.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-key"/></svg><div><b>Deploy key</b>la llave de veritas para un solo repo, con permiso de escritura.</div></div>
+      <div class="card"><svg class="ic no"><use href="#i-door"/></svg><div><b>127.0.0.1</b>lo primero en un servidor: puertos de Docker solo internos.</div></div>
+      <div class="card"><svg class="ic cl"><use href="#i-db"/></svg><div><b>Postgres 16 de un solo uso</b>para leer un dump más nuevo que el servidor.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-chart"/></svg><div><b>ANALYZE</b>tras restaurar, o el planificador va a ciegas.</div></div>
+      <div class="card"><svg class="ic no"><use href="#i-app"/></svg><div><b>Una petición</b>tras borrar los estilos, para no atascar Odoo.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-shield"/></svg><div><b>Decisión B</b>el dump llega en archivo; el lab no toca producción.</div></div>
+    </div>
+    <p class="mut" style="margin-top:14px">Siguiente: Tema 5 · Rendimiento del lab.</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="nav" aria-label="Navegación">
+  <button id="prev" type="button">← Anterior</button>
+  <span id="cnt">1 / 1</span>
+  <button id="next" type="button">Siguiente →</button>
+</nav>
+
+<script>
+{
+  const Q = [
+      [
+          "¿Por qué addons-prod y el dump no viajan por Git?",
+          "Porque son pesados, son espejo de producción o contienen datos y credenciales: nada de eso debe estar en un repositorio."
+      ],
+      [
+          "¿Qué diferencia una deploy key de tu llave personal de GitHub?",
+          "La deploy key solo abre un repositorio concreto; tu llave personal abriría toda tu cuenta."
+      ],
+      [
+          "rsync copió un archivo de pocos bytes en vez del dump de 530 MB. ¿Por qué?",
+          "Copió el enlace simbólico. Con rsync -L sigue el enlace y copia el archivo real."
+      ],
+      [
+          "'unsupported version (1.15) in file header': ¿qué significa y cómo se resolvió?",
+          "El dump es de Postgres 16 y el pg_restore era 15. Se usó un contenedor postgres:16 de un solo uso como lector."
+      ],
+      [
+          "¿Por qué el tablero iba lento justo después de restaurar?",
+          "Faltaban estadísticas: hay que ejecutar ANALYZE para que el planificador elija bien."
+      ],
+      [
+          "¿Por qué tras restaurar se hace una sola petición a Odoo?",
+          "Porque la primera compila los estilos; muchas a la vez compilan lo mismo en paralelo y Odoo se atasca."
+      ],
+      [
+          "¿Cómo llegan datos frescos de producción al lab según la decisión B?",
+          "Dump desde Windows con pgAdmin, scp a backups/ y refresh_dump.sh en veritas. El lab no tiene llaves de producción."
+      ]
+  ];
+  const esc = t => t.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  const flip = document.getElementById("flip");
+  flip.innerHTML = Q.map((q, i) => `<button class="fc" type="button" id="fc${i}" aria-expanded="false"><span class="q">${i + 1}. ${esc(q[0])}</span><span class="a">${esc(q[1])}</span><span class="h">Pulsa para ver la respuesta</span></button>`).join("");
+  flip.addEventListener("click", e => {
+    const b = e.target.closest(".fc");
+    if (!b) return;
+    b.classList.toggle("on");
+    b.setAttribute("aria-expanded", b.classList.contains("on"));
+  });
+
+  // ventanas del edificio (diapositiva 4)
+  const win = document.getElementById("win");
+  if (win) {
+  let w = "";
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) {
+    const hi = r === 2 && c === 3;
+    w += `<rect x="${272 + c * 68}" y="${52 + r * 62}" width="50" height="40" rx="4" fill="${hi ? "#f7e463" : "#1a2860"}" stroke="${hi ? "#f7e463" : "#2a3a7a"}" stroke-width="2"/>`;
+  }
+  win.innerHTML = w;
+  }
+
+  const deck = document.getElementById("deck");
+  const slides = [...deck.querySelectorAll(".s")];
+  const prev = document.getElementById("prev");
+  const next = document.getElementById("next");
+  const cnt = document.getElementById("cnt");
+  const bar = document.getElementById("bar");
+  const cur = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const n = Math.max(0, Math.min(slides.length - 1, i));
+    deck.scrollTo({ left: n * deck.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  const paint = () => {
+    const i = cur();
+    cnt.textContent = `${i + 1} / ${slides.length}`;
+    bar.style.width = `${((i + 1) / slides.length) * 100}%`;
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+  };
+  prev.addEventListener("click", () => go(cur() - 1));
+  next.addEventListener("click", () => go(cur() + 1));
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(cur() + 1); }
+    if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(cur() - 1); }
+  });
+  let t;
+  deck.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(paint, 60); });
+  const ro = new ResizeObserver(() => { paint(); });
+  ro.observe(deck);
+  paint();
+  deck.focus();
+}
+</script>
+</body>
+</html>

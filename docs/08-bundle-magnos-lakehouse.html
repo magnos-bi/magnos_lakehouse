@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto magnos_lakehouse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, clear, one idea per slide
+   IDEA a weather-chart style field guide: each concept drawn as the real-world object it behaves like
+   PICTURE one custom diagram per slide, built from a fixed icon set (PC, cloud server, user, key, padlock...)
+   COLOUR navy ground; teal = your machine, periwinkle = the cloud, yellow = security/OK, red = blocked
+   TYPE Red Hat Display 800 for titles + Red Hat Text for body, Red Hat Mono for commands
+   LAYOUT horizontal snap deck; text column left, diagram right; stacked on phones */
+:root{color-scheme:dark;--bg:#0b1433;--pan:#131f4a;--pan2:#1a2860;--ink:#eef2ff;--mut:#a9b4dd;--lo:#4fc1c6;--cl:#8c9bff;--ok:#f7e463;--no:#e8452c;--line:#2a3a7a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Red Hat Text",system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(3vw,16px);border-bottom:1px solid var(--line)}
+header b{font:700 15px "Red Hat Display",sans-serif;color:var(--mut)}
+.prog{flex:1;max-width:340px;height:6px;background:var(--pan2);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.deck{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:none}
+.deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(18px,3vw,44px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:clamp(18px,3vw,48px);align-items:center;align-content:center}
+.s.full{grid-template-columns:minmax(0,1fr);align-content:start;max-width:1240px;margin:0 auto;width:100%}
+h1,h2{font-family:"Red Hat Display",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(36px,5.5vw,64px)}
+h2{font-size:clamp(28px,3.6vw,44px)}
+.k{font:700 14px "Red Hat Display",sans-serif;color:var(--ok);margin:0 0 8px}
+p{margin:0 0 12px;max-width:62ch}
+ul,ol{margin:0 0 12px;padding-left:1.2em}
+li{margin:4px 0}
+.mut{color:var(--mut)}
+.lo{color:var(--lo)}.cl{color:var(--cl)}.ok{color:var(--ok)}.no{color:var(--no)}
+code,.mono{font-family:"Red Hat Mono",monospace;font-size:.92em;overflow-wrap:anywhere}
+code{background:var(--pan2);padding:1px 6px;border-radius:5px}
+pre{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:0 0 12px;font:15px/1.5 "Red Hat Mono",monospace}
+.note{border-left:4px solid var(--ok);background:var(--pan);padding:10px 14px;border-radius:0 10px 10px 0;margin:10px 0}
+.note.bad{border-color:var(--no)}
+figure{margin:0}
+.pic svg{width:100%;height:auto;max-height:68vh;display:block}
+svg text{fill:var(--ink);font-family:"Red Hat Text",sans-serif;font-size:20px}
+svg .ts{font-size:16px;fill:var(--mut)}
+svg .tb{font-size:24px;font-weight:700;font-family:"Red Hat Display",sans-serif}
+svg .m{text-anchor:middle}
+svg .tm{font-family:"Red Hat Mono",monospace;font-size:17px}
+.ic{width:1.6em;height:1.6em;vertical-align:-.45em;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:10px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;gap:14px;align-items:flex-start}
+.card .ic{width:44px;height:44px}
+.card b{display:block;font-family:"Red Hat Display",sans-serif;font-size:18px;margin-bottom:2px}
+.rows{display:grid;gap:12px;margin-top:8px}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.row .ic{width:48px;height:48px}
+.row small{display:block;color:var(--mut);font-size:13px}
+.cmd{font:500 clamp(20px,3vw,34px) "Red Hat Mono",monospace;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-start;margin:18px 0 22px}
+.cmd span{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cmd.sm{font-size:clamp(15px,2vw,24px)}
+.cmd em{font:500 14px "Red Hat Text",sans-serif;font-style:normal;padding:3px 8px;border-radius:6px;text-align:center;max-width:16ch}
+.cmd .a{color:var(--lo)}.cmd .a em{background:color-mix(in srgb,var(--lo) 20%,transparent)}
+.cmd .b{color:var(--cl)}.cmd .b em{background:color-mix(in srgb,var(--cl) 20%,transparent)}
+.cmd .c{color:var(--ok)}.cmd .c em{background:color-mix(in srgb,var(--ok) 20%,transparent)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500}
+.scroll{overflow-x:auto}
+.flip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.fc{font:inherit;color:inherit;text-align:left;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:150px;cursor:pointer;display:flex;flex-direction:column;gap:10px}
+.fc:hover{border-color:var(--cl)}
+.fc:focus-visible,.nav button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.fc .q{font-weight:700}
+.fc .a{display:none;color:var(--ok)}
+.fc.on .a{display:block}
+.fc .h{font-size:13px;color:var(--mut);margin-top:auto}
+.fc.on .h{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;margin-top:8px}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 16px;border-top:1px solid var(--line)}
+.nav button{font:700 15px "Red Hat Display",sans-serif;color:var(--bg);background:var(--ok);border:0;border-radius:10px;min-height:44px;min-width:110px;padding:0 16px;cursor:pointer}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav span{color:var(--mut);font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
+.tok{animation:go 3.2s linear infinite}
+@keyframes go{from{transform:translateX(0)}to{transform:translateX(320px)}}
+.tok2{animation:back 3.2s linear infinite}
+@keyframes back{from{transform:translateX(0)}to{transform:translateX(-320px)}}
+@media(prefers-reduced-motion:reduce){.tok,.tok2{animation:none}.prog i{transition:none}}
+@media(max-width:820px){.s{grid-template-columns:minmax(0,1fr);align-content:start}.pic{order:-1}.pic svg{max-height:42vh}.row{grid-template-columns:44px minmax(0,1fr)}.row>div:nth-child(n+3){grid-column:2}}
+
+/* móvil y tableta: altura real de pantalla, cabecera compacta, enlace al índice */
+html,body{height:100dvh}
+.home{display:inline-flex;align-items:center;gap:6px;flex:none;font:700 14px "Red Hat Display",sans-serif;color:var(--bg);background:var(--lo);border-radius:9px;padding:0 12px;min-height:36px;text-decoration:none}
+.home:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+header b{flex:1}
+.nav{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+@media(max-width:600px){body{font-size:16px}header{flex-wrap:wrap;gap:8px 10px;padding:8px 14px}header b{font-size:13px;flex-basis:calc(100% - 110px)}.prog{order:3;flex-basis:100%;max-width:none;height:4px}.nav{gap:8px}.nav button{min-width:0;flex:1;font-size:14px}.nav span{min-width:52px;font-size:14px}}
+</style>
+</head>
+<body>
+<header><a class="home" href="index.html" aria-label="Volver al índice de temas">← Índice</a><b>Lab Magnos · Tema 8 · El proyecto magnos_lakehouse</b><div class="prog"><i id="bar"></i></div></header>
+
+<!-- Iconos y flechas reutilizables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="aT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4fc1c6"/></marker>
+<marker id="aC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c9bff"/></marker>
+<marker id="aY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f7e463"/></marker>
+<marker id="aR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e8452c"/></marker>
+<symbol id="i-pc" viewBox="0 0 64 64"><rect x="5" y="8" width="54" height="36" rx="4" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><path d="M32 44v9M20 55h24" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M12 15h40" stroke="currentColor" stroke-opacity=".5" stroke-width="2"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 64 64"><path d="M15 30h33a9 9 0 0 0 0-18 13 13 0 0 0-25-3 10 10 0 0 0-8 21z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><rect x="13" y="34" width="38" height="11" rx="2.5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><rect x="13" y="48" width="38" height="11" rx="2.5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="39.5" r="2" fill="currentColor"/><circle cx="20" cy="53.5" r="2" fill="currentColor"/><path d="M28 39.5h16M28 53.5h16" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-user" viewBox="0 0 64 64"><circle cx="32" cy="20" r="11" fill="currentColor"/><path d="M10 60c0-13 10-22 22-22s22 9 22 22z" fill="currentColor"/></symbol>
+<symbol id="i-crown" viewBox="0 0 64 32"><path d="M8 28L4 6l16 10L32 2l12 14 16-10-4 22z" fill="currentColor"/></symbol>
+<symbol id="i-key" viewBox="0 0 64 64"><circle cx="19" cy="32" r="12" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="4"/><circle cx="19" cy="32" r="4" fill="currentColor"/><path d="M31 32h28M50 32v10M57 32v7" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-lock" viewBox="0 0 64 64"><path d="M21 28v-8a11 11 0 0 1 22 0v8" fill="none" stroke="currentColor" stroke-width="4"/><rect x="12" y="28" width="40" height="30" rx="5" fill="currentColor"/><circle cx="32" cy="40" r="4" fill="#0b1433"/><path d="M32 42v8" stroke="#0b1433" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-open" viewBox="0 0 64 64"><path d="M21 28v-8a11 11 0 0 1 21-4" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><rect x="12" y="28" width="40" height="30" rx="5" fill="currentColor"/><circle cx="32" cy="40" r="4" fill="#0b1433"/><path d="M32 42v8" stroke="#0b1433" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-db" viewBox="0 0 64 64"><path d="M13 13v38c0 4 8.5 7 19 7s19-3 19-7V13" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3"/><ellipse cx="32" cy="13" rx="19" ry="7" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="3"/><path d="M13 26c0 4 8.5 7 19 7s19-3 19-7M13 39c0 4 8.5 7 19 7s19-3 19-7" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 64 64"><path d="M32 5l22 8v17c0 14-10 24-22 29C20 54 10 44 10 30V13z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M22 32l7 7 13-14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-door" viewBox="0 0 64 100"><rect x="6" y="4" width="52" height="92" rx="4" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3.5"/><rect x="14" y="12" width="36" height="30" rx="2" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="2"/><circle cx="48" cy="56" r="3.5" fill="currentColor"/></symbol>
+<symbol id="i-repo" viewBox="0 0 64 64"><path d="M6 14h18l5 6h29v34H6z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="32" r="3.5" fill="currentColor"/><circle cx="24" cy="46" r="3.5" fill="currentColor"/><circle cx="40" cy="36" r="3.5" fill="currentColor"/><path d="M24 35v8M40 39c0 5-8 4-14 6" fill="none" stroke="currentColor" stroke-width="2.5"/></symbol>
+<symbol id="i-compute" viewBox="0 0 64 64"><path d="M14 44h36a10 10 0 0 0 0-20 14 14 0 0 0-27-3 11 11 0 0 0-9 23z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="34" cy="34" r="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M34 24v4M34 40v4M24 34h4M40 34h4M27 27l3 3M38 38l3 3M41 27l-3 3M30 38l-3 3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M22 52h24M26 58h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-app" viewBox="0 0 64 64"><rect x="5" y="9" width="54" height="46" rx="4" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><path d="M5 20h54" stroke="currentColor" stroke-width="3"/><circle cx="12" cy="14.5" r="2" fill="currentColor"/><circle cx="19" cy="14.5" r="2" fill="currentColor"/><rect x="12" y="27" width="18" height="20" rx="2" fill="currentColor" fill-opacity=".5"/><path d="M36 29h16M36 37h16M36 45h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-env" viewBox="0 0 64 64"><rect x="5" y="14" width="54" height="36" rx="4" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3"/><path d="M5 16l27 19 27-19" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="36" r="6" fill="currentColor"/></symbol>
+<symbol id="i-book" viewBox="0 0 64 64"><rect x="12" y="5" width="42" height="54" rx="4" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3"/><path d="M20 5v54" stroke="currentColor" stroke-width="3"/><path d="M27 18h19M27 27h19M27 36h13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-badge" viewBox="0 0 64 64"><rect x="7" y="14" width="50" height="38" rx="5" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3"/><circle cx="22" cy="31" r="6" fill="currentColor"/><path d="M14 45c1-5 4-7 8-7s7 2 8 7M36 27h14M36 35h10" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M26 14V7h12v7" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+<symbol id="i-finger" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 46c-2-5-3-10-2-15 2-9 9-15 17-15s15 7 15 16c0 4-1 8-3 12"/><path d="M24 50c-2-5-3-10-2-15 1-6 5-10 11-10s10 5 10 11c0 5-1 10-4 14"/><path d="M31 54c-2-6-3-12-2-17 0-3 2-5 4-5s4 2 4 5c0 6-1 12-4 17"/><path d="M12 28c3-12 12-19 21-19 7 0 13 3 17 8"/></g></symbol>
+<symbol id="i-safe" viewBox="0 0 64 64"><rect x="6" y="8" width="52" height="48" rx="5" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3"/><circle cx="30" cy="32" r="12" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="30" cy="32" r="3" fill="currentColor"/><path d="M30 20v4M30 40v4M18 32h4M38 32h4M50 24v16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M12 56v4M52 56v4" stroke="currentColor" stroke-width="3"/></symbol>
+<symbol id="i-box" viewBox="0 0 100 60"><rect x="3" y="3" width="94" height="54" rx="3" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="3"/><path d="M17 9v42M31 9v42M45 9v42M59 9v42M73 9v42M87 9v42" stroke="currentColor" stroke-opacity=".55" stroke-width="2.5"/></symbol>
+<symbol id="i-phone" viewBox="0 0 64 64"><path d="M14 10c3-3 8-3 10 1l5 9c1 3 0 5-2 7l-3 3c3 6 8 11 14 14l3-3c2-2 4-3 7-2l9 5c4 2 4 7 1 10l-4 4c-4 4-12 3-22-4C21 47 13 38 9 29 5 21 6 15 10 11z" fill="currentColor"/></symbol>
+<symbol id="i-bot" viewBox="0 0 64 64"><rect x="14" y="18" width="36" height="28" rx="6" fill="currentColor"/><circle cx="25" cy="31" r="4" fill="#0b1433"/><circle cx="39" cy="31" r="4" fill="#0b1433"/><path d="M32 18V9M24 46v9M40 46v9" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="8" r="3.5" fill="currentColor"/></symbol>
+<symbol id="i-plug" viewBox="0 0 64 64"><path d="M22 6v14M42 6v14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M14 20h36v10a18 18 0 0 1-36 0z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3.5"/><path d="M32 48v10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-chart" viewBox="0 0 64 64"><path d="M8 56h50" stroke="currentColor" stroke-width="3"/><rect x="12" y="34" width="9" height="20" fill="currentColor" fill-opacity=".5"/><rect x="27" y="22" width="9" height="32" fill="currentColor" fill-opacity=".7"/><rect x="42" y="10" width="9" height="44" fill="currentColor"/></symbol>
+<symbol id="i-clock" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3.5"/><path d="M32 16v17l11 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-layers" viewBox="0 0 64 64"><path d="M32 8l26 12-26 12L6 20z" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M6 32l26 12 26-12M6 44l26 12 26-12" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></symbol>
+<symbol id="i-term" viewBox="0 0 64 64"><rect x="5" y="9" width="54" height="46" rx="5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><path d="M15 26l9 7-9 7M29 42h18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-buoy" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="none" stroke="currentColor" stroke-width="12"/><g stroke="#eef2ff" stroke-width="12"><path d="M32 7v10M32 47v10M7 32h10M47 32h10"/></g><circle cx="32" cy="32" r="13" fill="none" stroke="currentColor" stroke-width="1"/></symbol>
+<symbol id="i-tag" viewBox="0 0 64 64"><path d="M6 10h26l26 26-22 22L6 32z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="19" cy="22" r="5" fill="currentColor"/></symbol>
+
+</defs>
+</svg>
+
+<main class="deck" id="deck" tabindex="0" aria-label="Diapositivas">
+<!-- PORTADA -->
+<section class="s" aria-label="Portada">
+  <div>
+    <p class="k">Bitácora del lab Magnos · 6 de diciembre de 2026</p>
+    <h1>Tema 8 · El proyecto magnos_lakehouse</h1>
+    <p>Un <b>bundle</b> de Databricks: el proyecto entero escrito en archivos de texto, versionado en Git y publicado con un comando. Qué hay dentro, cómo se publica y el primer job en verde.</p>
+    <p class="mut">Pasa de diapositiva con las flechas ← → del teclado, los botones de abajo o deslizando el dedo en el móvil.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Archivos del proyecto en veritas se publican en Databricks">
+    <use href="#i-repo" x="30" y="110" width="200" height="200" style="color:var(--cl)"/>
+    <text x="130" y="340" class="m">magnos_lakehouse/</text>
+    <text x="130" y="366" class="m ts">en veritas + Git</text>
+    <path d="M245 210 H530" stroke="#f7e463" stroke-width="4" marker-end="url(#aY)"/>
+    <text x="388" y="192" class="m tm">bundle deploy</text>
+    <use href="#i-compute" x="545" y="105" width="210" height="210" style="color:var(--cl)"/>
+    <text x="650" y="340" class="m">jobs y pipelines</text>
+  </svg></figure>
+</section>
+
+<!-- OBJETIVOS -->
+<section class="s full" aria-label="Objetivos">
+  <div>
+    <p class="k">Antes de empezar</p>
+    <h2>Al terminar sabrás explicar…</h2>
+    <div class="grid">
+      <div class="card"><svg class="ic cl"><use href="#i-repo"/></svg><div><b>Qué es un bundle</b>el PBIP de Databricks.</div></div>
+      <div class="card"><svg class="ic lo"><use href="#i-book"/></svg><div><b>La estructura</b>qué hay en cada carpeta.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-layers"/></svg><div><b>dev y prod</b>el mismo proyecto, dos destinos.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-box"/></svg><div><b>El wheel</b>tu código empaquetado.</div></div>
+      <div class="card"><svg class="ic lo"><use href="#i-term"/></svg><div><b>validate → deploy → run</b>el ciclo de trabajo.</div></div>
+      <div class="card"><svg class="ic no"><use href="#i-db"/></svg><div><b>SCHEMA_NOT_FOUND</b>y el esquema magnos_dev.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUÉ ES -->
+<section class="s" aria-label="Qué es un bundle">
+  <div>
+    <p class="k">1 · La idea</p>
+    <h2>Un bundle es el PBIP de Databricks</h2>
+    <p>Sin bundle, los jobs se crean con clics en la web: la configuración solo vive allí, no hay historial y no se puede repetir en otro entorno. Con bundle, <b>todo está escrito en archivos</b>: código y también la definición de jobs, pipelines y horarios.</p>
+    <div class="scroll"><table>
+      <tr><th>Power BI (PBIP)</th><th>Databricks (bundle)</th></tr>
+      <tr><td><code>.pbip</code></td><td><code>databricks.yml</code></td></tr>
+      <tr><td>Modelo en TMDL</td><td><code>src/</code>: Python y SQL</td></tr>
+      <tr><td>Informe en JSON</td><td><code>resources/*.yml</code>: jobs, pipelines</td></tr>
+      <tr><td>Publicar</td><td><code>bundle deploy</code></td></tr>
+      <tr><td>Actualizar ahora</td><td><code>bundle run</code></td></tr>
+      <tr><td>Etapas Dev → Prod</td><td><code>targets: dev / prod</code></td></tr>
+    </table></div>
+    <p class="mut">Y va más allá: el horario y los permisos también van en los archivos, cosa que en Power BI configuras a mano en el Service.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Clics en la web frente a archivos en Git">
+    <text x="200" y="40" class="m tb" style="fill:var(--no)">Sin bundle</text>
+    <use href="#i-app" x="120" y="70" width="160" height="160" style="color:var(--mut)"/>
+    <text x="200" y="260" class="m">clics en la web</text>
+    <text x="200" y="290" class="m ts">sin historial ni copia dev/prod</text>
+    <path d="M400 30 V440" stroke="#2a3a7a" stroke-width="2" stroke-dasharray="6 6"/>
+    <text x="600" y="40" class="m tb" style="fill:var(--ok)">Con bundle</text>
+    <use href="#i-repo" x="520" y="70" width="160" height="160" style="color:var(--cl)"/>
+    <text x="600" y="260" class="m">archivos de texto en Git</text>
+    <text x="600" y="290" class="m ts">historial, revisión, dev y prod</text>
+  </svg></figure>
+</section>
+
+<!-- ESTRUCTURA -->
+<section class="s" aria-label="La estructura del proyecto">
+  <div>
+    <p class="k">2 · Por dentro</p>
+    <h2>Cada carpeta tiene su trabajo</h2>
+<pre>magnos_lakehouse/
+├── databricks.yml          ← la raíz: variables y targets
+├── resources/
+│   ├── sample_job.job.yml       ← el job (tareas, horario)
+│   └── magnos_lakehouse_etl.pipeline.yml
+├── src/
+│   ├── magnos_lakehouse/        ← paquete Python → wheel
+│   ├── magnos_lakehouse_etl/    ← código del pipeline
+│   └── sample_notebook.ipynb
+├── tests/
+├── pyproject.toml          ← nombre, versión, dependencias
+├── uv.lock                 ← versiones exactas
+└── docs/                   ← esta bitácora</pre>
+    <p class="mut">La plantilla fue <code>default-python</code>, con job, pipeline, paquete Python y serverless.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Plano del proyecto: raíz, recursos, código y configuración Python">
+    <rect x="290" y="20" width="220" height="70" rx="12" fill="#f7e463" fill-opacity=".2" stroke="#f7e463" stroke-width="3"/>
+    <text x="400" y="62" class="m tm">databricks.yml</text>
+    <path d="M330 90 L170 160 M400 90 V160 M470 90 L630 160" stroke="#a9b4dd" stroke-width="2.5"/>
+    <rect x="40" y="160" width="260" height="110" rx="12" fill="#131f4a" stroke="#8c9bff" stroke-width="3"/>
+    <text x="170" y="200" class="m tm">resources/</text>
+    <text x="170" y="232" class="m ts">qué se ejecuta y cuándo</text>
+    <rect x="320" y="160" width="160" height="110" rx="12" fill="#131f4a" stroke="#4fc1c6" stroke-width="3"/>
+    <text x="400" y="200" class="m tm">src/</text>
+    <text x="400" y="232" class="m ts">el código</text>
+    <rect x="500" y="160" width="260" height="110" rx="12" fill="#131f4a" stroke="#a9b4dd" stroke-width="3"/>
+    <text x="630" y="200" class="m tm">pyproject.toml</text>
+    <text x="630" y="232" class="m ts">entorno Python</text>
+    <use href="#i-box" x="340" y="310" width="120" height="72" style="color:var(--ok)"/>
+    <text x="400" y="410" class="m ts">src/magnos_lakehouse → wheel</text>
+    <path d="M400 270 V305" stroke="#f7e463" stroke-width="2.5" marker-end="url(#aY)"/>
+  </svg></figure>
+</section>
+
+<!-- TARGETS -->
+<section class="s" aria-label="Targets dev y prod">
+  <div>
+    <p class="k">2 · Por dentro</p>
+    <h2>Un proyecto, dos destinos: dev y prod</h2>
+<pre>targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: workspace
+      schema: magnos_dev
+  prod:
+    mode: production
+    variables:
+      catalog: workspace
+      schema: prod</pre>
+    <ul>
+      <li><b>dev</b>: los recursos llevan el prefijo <code>[dev operezjaen7]</code> y los horarios quedan en pausa. Es tu copia de pruebas.</li>
+      <li><b>prod</b>: sin prefijo y con horarios activos. Más adelante su esquema pasará a <code>bronze/silver/gold</code>.</li>
+    </ul>
+    <p class="note">Las <b>variables</b> (<code>${var.schema}</code>) se rellenan según el destino, como los parámetros de un informe que cambian entre Dev y Prod en un pipeline de despliegue.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="El mismo proyecto se despliega en dev con prefijo y en prod sin él">
+    <use href="#i-repo" x="320" y="20" width="160" height="160" style="color:var(--cl)"/>
+    <text x="400" y="200" class="m">magnos_lakehouse</text>
+    <path d="M360 210 L200 280 M440 210 L600 280" stroke="#f7e463" stroke-width="3" marker-end="url(#aY)"/>
+    <rect x="40" y="290" width="320" height="140" rx="16" fill="#131f4a" stroke="#4fc1c6" stroke-width="3"/>
+    <text x="200" y="330" class="m tb" style="fill:var(--lo)">dev</text>
+    <text x="200" y="362" class="m ts">[dev operezjaen7] sample_job</text>
+    <text x="200" y="390" class="m ts">esquema magnos_dev · horario en pausa</text>
+    <rect x="440" y="290" width="320" height="140" rx="16" fill="#131f4a" stroke="#f7e463" stroke-width="3"/>
+    <text x="600" y="330" class="m tb" style="fill:var(--ok)">prod</text>
+    <text x="600" y="362" class="m ts">sample_job</text>
+    <text x="600" y="390" class="m ts">esquema prod · horario activo</text>
+  </svg></figure>
+</section>
+
+<!-- WHEEL -->
+<section class="s" aria-label="El wheel">
+  <div>
+    <p class="k">3 · El empaquetado</p>
+    <h2>El wheel: tu código en una caja instalable</h2>
+    <p>Las máquinas serverless nacen vacías. Para usar tu código, <code>deploy</code> lo empaqueta con <code>uv build --wheel</code>:</p>
+<pre>dist/magnos_lakehouse-0.0.1-py3-none-any.whl
+  magnos_lakehouse/main.py
+  magnos_lakehouse/taxis.py
+  magnos_lakehouse-0.0.1.dist-info/   ← la etiqueta</pre>
+    <p><code>py3-none-any</code> = Python puro: funciona igual en veritas (Intel) y en serverless (ARM). El job instala el wheel y llama a la función <code>main</code>.</p>
+    <p class="note">Como un visual personalizado <code>.pbiviz</code>: código empaquetado en un archivo con nombre y versión que se instala donde haga falta.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="El código se empaqueta en un wheel y se instala en la máquina serverless">
+    <use href="#i-book" x="30" y="140" width="120" height="120" style="color:var(--lo)"/>
+    <text x="90" y="285" class="m ts">src/magnos_lakehouse</text>
+    <path d="M160 200 H260" stroke="#f7e463" stroke-width="3" marker-end="url(#aY)"/>
+    <text x="210" y="185" class="m tm ts">uv build</text>
+    <use href="#i-box" x="270" y="140" width="210" height="125" style="color:var(--ok)"/>
+    <text x="375" y="210" class="m tb" style="fill:#0b1433">.whl</text>
+    <text x="375" y="295" class="m ts">nombre · versión · código</text>
+    <path d="M490 200 H580" stroke="#f7e463" stroke-width="3" marker-end="url(#aY)"/>
+    <use href="#i-compute" x="590" y="110" width="180" height="180" style="color:var(--cl)"/>
+    <text x="680" y="315" class="m ts">serverless: instala</text>
+    <text x="680" y="340" class="m ts">y llama a main</text>
+  </svg></figure>
+</section>
+
+<!-- ENTORNO -->
+<section class="s" aria-label="El entorno local">
+  <div>
+    <p class="k">3 · El empaquetado</p>
+    <h2>Un entorno Python en veritas igual al de Databricks</h2>
+    <ul>
+      <li><b>uv</b> crea <code>.venv</code>, una burbuja de Python 3.12 solo para este proyecto, sin mezclarse con el Python del sistema.</li>
+      <li><b>Serverless v5</b>: se eligió la misma versión de entorno que usará Databricks, para que lo que funciona en veritas funcione allí.</li>
+      <li><b>Databricks Connect 18.2</b>: permite ejecutar código desde veritas usando el cómputo de Databricks.</li>
+      <li><code>uv.lock</code> fija las versiones exactas: es la "lista de la compra" que garantiza el mismo resultado en cualquier máquina.</li>
+    </ul>
+    <p class="note">Como una cocina de pruebas montada igual que la del restaurante: si la receta sale bien aquí, saldrá bien allí.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="La burbuja .venv en veritas replica el entorno serverless v5">
+    <rect x="20" y="40" width="340" height="380" rx="20" fill="#131f4a" stroke="#8c9bff" stroke-width="3"/>
+    <text x="190" y="78" class="m tb">veritas</text>
+    <circle cx="190" cy="240" r="120" fill="#4fc1c6" fill-opacity=".12" stroke="#4fc1c6" stroke-width="3"/>
+    <text x="190" y="225" class="m tb">.venv</text>
+    <text x="190" y="255" class="m ts">Python 3.12</text>
+    <text x="190" y="280" class="m ts">pyspark · pandas</text>
+    <path d="M370 240 H460" stroke="#f7e463" stroke-width="3" stroke-dasharray="8 6"/>
+    <text x="415" y="225" class="m">=</text>
+    <use href="#i-compute" x="480" y="110" width="200" height="200" style="color:var(--cl)"/>
+    <text x="580" y="335" class="m">serverless v5</text>
+    <text x="580" y="362" class="m ts">uv.lock garantiza las mismas versiones</text>
+  </svg></figure>
+</section>
+
+<!-- CICLO -->
+<section class="s" aria-label="validate, deploy, run">
+  <div>
+    <p class="k">4 · El ciclo</p>
+    <h2>validate → deploy → run</h2>
+<pre>cd ~/lab/magnos_lakehouse
+databricks bundle validate
+databricks bundle deploy
+databricks bundle run sample_job</pre>
+    <ul>
+      <li><b>validate</b>: revisa que los YAML estén bien escritos.</li>
+      <li><b>deploy</b>: construye el wheel, sube archivos y crea o actualiza jobs y pipelines. Equivale a <b>Publicar</b>.</li>
+      <li><b>run</b>: ejecuta el job publicado y espera el resultado. Equivale a <b>Actualizar ahora</b>.</li>
+    </ul>
+    <p class="note">Cada cambio en los archivos solo existe en veritas hasta que haces <code>deploy</code>. Y en Git, hasta que haces commit.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Tres pasos: validar, publicar, ejecutar">
+    <circle cx="130" cy="220" r="85" fill="#131f4a" stroke="#4fc1c6" stroke-width="4"/>
+    <text x="130" y="215" class="m tb">validate</text>
+    <text x="130" y="245" class="m ts">¿bien escrito?</text>
+    <path d="M220 220 H300" stroke="#f7e463" stroke-width="4" marker-end="url(#aY)"/>
+    <circle cx="400" cy="220" r="85" fill="#131f4a" stroke="#f7e463" stroke-width="4"/>
+    <text x="400" y="215" class="m tb">deploy</text>
+    <text x="400" y="245" class="m ts">publicar</text>
+    <path d="M490 220 H570" stroke="#f7e463" stroke-width="4" marker-end="url(#aY)"/>
+    <circle cx="670" cy="220" r="85" fill="#131f4a" stroke="#8c9bff" stroke-width="4"/>
+    <text x="670" y="215" class="m tb">run</text>
+    <text x="670" y="245" class="m ts">ejecutar</text>
+    <text x="400" y="380" class="m ts">y antes o después: commit en Git</text>
+  </svg></figure>
+</section>
+
+<!-- SCHEMA NOT FOUND -->
+<section class="s" aria-label="El primer job: rojo y luego verde">
+  <div>
+    <p class="k">5 · El primer job</p>
+    <h2>Rojo por un esquema que no existía; verde en magnos_dev</h2>
+    <p>La primera ejecución falló en la tarea del notebook:</p>
+<pre>[SCHEMA_NOT_FOUND] The schema `workspace`.`operezjaen7`
+cannot be found.</pre>
+    <p>El bundle despliega código y jobs, pero <b>no crea el esquema</b>. Como un informe que apunta a una base de datos que nadie ha creado. Las otras dos tareas se saltaron (<code>UPSTREAM_FAILED</code>).</p>
+    <ol>
+      <li>Se creó el esquema y se renombró a <code>magnos_dev</code> (más claro que el nombre de usuario).</li>
+      <li>Se cambió <code>schema: magnos_dev</code> en el target dev.</li>
+      <li><code>deploy</code> + <code>run</code>: <b>TERMINATED SUCCESS</b>.</li>
+    </ol>
+    <p class="mut">El pipeline creó dos vistas materializadas de ejemplo: <code>sample_trips_magnos_lakehouse</code> y <code>sample_zones_magnos_lakehouse</code>.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Job con tres tareas: primero en rojo, luego en verde">
+    <text x="200" y="40" class="m tb" style="fill:var(--no)">1.ª ejecución</text>
+    <rect x="60" y="70" width="280" height="56" rx="12" fill="#e8452c" fill-opacity=".3" stroke="#e8452c" stroke-width="3"/><text x="200" y="105" class="m">notebook_task ✕</text>
+    <rect x="60" y="150" width="280" height="56" rx="12" fill="#1a2860" stroke="#a9b4dd" stroke-width="2" stroke-dasharray="7 6"/><text x="200" y="185" class="m ts">python_wheel_task · saltada</text>
+    <rect x="60" y="230" width="280" height="56" rx="12" fill="#1a2860" stroke="#a9b4dd" stroke-width="2" stroke-dasharray="7 6"/><text x="200" y="265" class="m ts">refresh_pipeline · saltada</text>
+    <path d="M400 30 V440" stroke="#2a3a7a" stroke-width="2" stroke-dasharray="6 6"/>
+    <text x="600" y="40" class="m tb" style="fill:var(--ok)">con magnos_dev</text>
+    <rect x="460" y="70" width="280" height="56" rx="12" fill="#4fc1c6" fill-opacity=".3" stroke="#4fc1c6" stroke-width="3"/><text x="600" y="105" class="m">notebook_task ✓</text>
+    <rect x="460" y="150" width="280" height="56" rx="12" fill="#4fc1c6" fill-opacity=".3" stroke="#4fc1c6" stroke-width="3"/><text x="600" y="185" class="m">python_wheel_task ✓</text>
+    <rect x="460" y="230" width="280" height="56" rx="12" fill="#4fc1c6" fill-opacity=".3" stroke="#4fc1c6" stroke-width="3"/><text x="600" y="265" class="m">refresh_pipeline ✓</text>
+    <use href="#i-db" x="555" y="310" width="90" height="90" style="color:var(--cl)"/>
+    <text x="600" y="430" class="m ts">workspace.magnos_dev</text>
+  </svg></figure>
+</section>
+
+<!-- REPASO -->
+<section class="s full" aria-label="Repaso">
+  <div>
+    <p class="k">Repaso activo</p>
+    <h2>Ponte a prueba: responde antes de girar la tarjeta</h2>
+    <p class="mut">Pulsa cada tarjeta para ver la respuesta.</p>
+    <div class="flip" id="flip"></div>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section class="s full" aria-label="Siete ideas">
+  <div>
+    <p class="k">Para llevarte</p>
+    <h2>Siete ideas en siete líneas</h2>
+    <div class="rows">
+      <div class="card"><svg class="ic cl"><use href="#i-repo"/></svg><div><b>Bundle</b>el proyecto entero en texto: el PBIP de Databricks.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-book"/></svg><div><b>databricks.yml</b>la raíz; resources/ dice qué se ejecuta; src/ es el código.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-layers"/></svg><div><b>Targets</b>dev con prefijo y en pausa; prod sin prefijo y con horario.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-box"/></svg><div><b>Wheel</b>tu código en una caja instalable, Python puro.</div></div>
+      <div class="card"><svg class="ic lo"><use href="#i-term"/></svg><div><b>.venv y uv.lock</b>cocina de pruebas igual a la del restaurante.</div></div>
+      <div class="card"><svg class="ic lo"><use href="#i-clock"/></svg><div><b>Ciclo</b>validate → deploy (publicar) → run (actualizar ahora).</div></div>
+      <div class="card"><svg class="ic no"><use href="#i-db"/></svg><div><b>Esquemas</b>el bundle no los crea: magnos_dev se creó a mano.</div></div>
+    </div>
+    <p class="mut" style="margin-top:14px">Siguiente: Tema 9 · Túnel propio para pgAdmin y Power BI.</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="nav" aria-label="Navegación">
+  <button id="prev" type="button">← Anterior</button>
+  <span id="cnt">1 / 1</span>
+  <button id="next" type="button">Siguiente →</button>
+</nav>
+
+<script>
+{
+  const Q = [
+      [
+          "¿Qué ventaja tiene un bundle frente a crear el job con clics?",
+          "Todo queda en archivos: historial en Git, revisión de cambios y la misma definición desplegable en dev y en prod."
+      ],
+      [
+          "¿Qué contiene la carpeta resources/?",
+          "Los YAML que definen qué se ejecuta y cuándo: jobs, pipelines, tareas y horarios."
+      ],
+      [
+          "¿Qué cambia entre el target dev y el prod?",
+          "dev pone el prefijo [dev usuario], pausa los horarios y usa magnos_dev; prod no lleva prefijo y tiene horarios activos."
+      ],
+      [
+          "¿Qué significa py3-none-any en el nombre del wheel?",
+          "Que es Python puro: funciona en cualquier máquina, Intel o ARM."
+      ],
+      [
+          "¿Para qué sirve uv.lock?",
+          "Fija las versiones exactas de las librerías para obtener el mismo entorno en cualquier máquina."
+      ],
+      [
+          "¿A qué equivale bundle deploy en Power BI? ¿Y bundle run?",
+          "deploy = Publicar; run = Actualizar ahora."
+      ],
+      [
+          "¿Por qué falló el primer job con SCHEMA_NOT_FOUND?",
+          "Porque el bundle no crea el esquema y workspace.operezjaen7 no existía. Se creó y se renombró a magnos_dev."
+      ]
+  ];
+  const esc = t => t.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  const flip = document.getElementById("flip");
+  flip.innerHTML = Q.map((q, i) => `<button class="fc" type="button" id="fc${i}" aria-expanded="false"><span class="q">${i + 1}. ${esc(q[0])}</span><span class="a">${esc(q[1])}</span><span class="h">Pulsa para ver la respuesta</span></button>`).join("");
+  flip.addEventListener("click", e => {
+    const b = e.target.closest(".fc");
+    if (!b) return;
+    b.classList.toggle("on");
+    b.setAttribute("aria-expanded", b.classList.contains("on"));
+  });
+
+  // ventanas del edificio (diapositiva 4)
+  const win = document.getElementById("win");
+  if (win) {
+  let w = "";
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) {
+    const hi = r === 2 && c === 3;
+    w += `<rect x="${272 + c * 68}" y="${52 + r * 62}" width="50" height="40" rx="4" fill="${hi ? "#f7e463" : "#1a2860"}" stroke="${hi ? "#f7e463" : "#2a3a7a"}" stroke-width="2"/>`;
+  }
+  win.innerHTML = w;
+  }
+
+  const deck = document.getElementById("deck");
+  const slides = [...deck.querySelectorAll(".s")];
+  const prev = document.getElementById("prev");
+  const next = document.getElementById("next");
+  const cnt = document.getElementById("cnt");
+  const bar = document.getElementById("bar");
+  const cur = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const n = Math.max(0, Math.min(slides.length - 1, i));
+    deck.scrollTo({ left: n * deck.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  const paint = () => {
+    const i = cur();
+    cnt.textContent = `${i + 1} / ${slides.length}`;
+    bar.style.width = `${((i + 1) / slides.length) * 100}%`;
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+  };
+  prev.addEventListener("click", () => go(cur() - 1));
+  next.addEventListener("click", () => go(cur() + 1));
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(cur() + 1); }
+    if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(cur() - 1); }
+  });
+  let t;
+  deck.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(paint, 60); });
+  const ro = new ResizeObserver(() => { paint(); });
+  ro.observe(deck);
+  paint();
+  deck.focus();
+}
+</script>
+</body>
+</html>

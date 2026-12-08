@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VS Code remoto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, clear, one idea per slide
+   IDEA a weather-chart style field guide: each concept drawn as the real-world object it behaves like
+   PICTURE one custom diagram per slide, built from a fixed icon set (PC, cloud server, user, key, padlock...)
+   COLOUR navy ground; teal = your machine, periwinkle = the cloud, yellow = security/OK, red = blocked
+   TYPE Red Hat Display 800 for titles + Red Hat Text for body, Red Hat Mono for commands
+   LAYOUT horizontal snap deck; text column left, diagram right; stacked on phones */
+:root{color-scheme:dark;--bg:#0b1433;--pan:#131f4a;--pan2:#1a2860;--ink:#eef2ff;--mut:#a9b4dd;--lo:#4fc1c6;--cl:#8c9bff;--ok:#f7e463;--no:#e8452c;--line:#2a3a7a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Red Hat Text",system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(3vw,16px);border-bottom:1px solid var(--line)}
+header b{font:700 15px "Red Hat Display",sans-serif;color:var(--mut)}
+.prog{flex:1;max-width:340px;height:6px;background:var(--pan2);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.deck{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:none}
+.deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(18px,3vw,44px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:clamp(18px,3vw,48px);align-items:center;align-content:center}
+.s.full{grid-template-columns:minmax(0,1fr);align-content:start;max-width:1240px;margin:0 auto;width:100%}
+h1,h2{font-family:"Red Hat Display",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(36px,5.5vw,64px)}
+h2{font-size:clamp(28px,3.6vw,44px)}
+.k{font:700 14px "Red Hat Display",sans-serif;color:var(--ok);margin:0 0 8px}
+p{margin:0 0 12px;max-width:62ch}
+ul,ol{margin:0 0 12px;padding-left:1.2em}
+li{margin:4px 0}
+.mut{color:var(--mut)}
+.lo{color:var(--lo)}.cl{color:var(--cl)}.ok{color:var(--ok)}.no{color:var(--no)}
+code,.mono{font-family:"Red Hat Mono",monospace;font-size:.92em;overflow-wrap:anywhere}
+code{background:var(--pan2);padding:1px 6px;border-radius:5px}
+pre{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:0 0 12px;font:15px/1.5 "Red Hat Mono",monospace}
+.note{border-left:4px solid var(--ok);background:var(--pan);padding:10px 14px;border-radius:0 10px 10px 0;margin:10px 0}
+.note.bad{border-color:var(--no)}
+figure{margin:0}
+.pic svg{width:100%;height:auto;max-height:68vh;display:block}
+svg text{fill:var(--ink);font-family:"Red Hat Text",sans-serif;font-size:20px}
+svg .ts{font-size:16px;fill:var(--mut)}
+svg .tb{font-size:24px;font-weight:700;font-family:"Red Hat Display",sans-serif}
+svg .m{text-anchor:middle}
+svg .tm{font-family:"Red Hat Mono",monospace;font-size:17px}
+.ic{width:1.6em;height:1.6em;vertical-align:-.45em;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:10px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;gap:14px;align-items:flex-start}
+.card .ic{width:44px;height:44px}
+.card b{display:block;font-family:"Red Hat Display",sans-serif;font-size:18px;margin-bottom:2px}
+.rows{display:grid;gap:12px;margin-top:8px}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.row .ic{width:48px;height:48px}
+.row small{display:block;color:var(--mut);font-size:13px}
+.cmd{font:500 clamp(20px,3vw,34px) "Red Hat Mono",monospace;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-start;margin:18px 0 22px}
+.cmd span{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cmd.sm{font-size:clamp(15px,2vw,24px)}
+.cmd em{font:500 14px "Red Hat Text",sans-serif;font-style:normal;padding:3px 8px;border-radius:6px;text-align:center;max-width:16ch}
+.cmd .a{color:var(--lo)}.cmd .a em{background:color-mix(in srgb,var(--lo) 20%,transparent)}
+.cmd .b{color:var(--cl)}.cmd .b em{background:color-mix(in srgb,var(--cl) 20%,transparent)}
+.cmd .c{color:var(--ok)}.cmd .c em{background:color-mix(in srgb,var(--ok) 20%,transparent)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500}
+.scroll{overflow-x:auto}
+.flip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.fc{font:inherit;color:inherit;text-align:left;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:150px;cursor:pointer;display:flex;flex-direction:column;gap:10px}
+.fc:hover{border-color:var(--cl)}
+.fc:focus-visible,.nav button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.fc .q{font-weight:700}
+.fc .a{display:none;color:var(--ok)}
+.fc.on .a{display:block}
+.fc .h{font-size:13px;color:var(--mut);margin-top:auto}
+.fc.on .h{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;margin-top:8px}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 16px;border-top:1px solid var(--line)}
+.nav button{font:700 15px "Red Hat Display",sans-serif;color:var(--bg);background:var(--ok);border:0;border-radius:10px;min-height:44px;min-width:110px;padding:0 16px;cursor:pointer}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav span{color:var(--mut);font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
+.tok{animation:go 3.2s linear infinite}
+@keyframes go{from{transform:translateX(0)}to{transform:translateX(320px)}}
+.tok2{animation:back 3.2s linear infinite}
+@keyframes back{from{transform:translateX(0)}to{transform:translateX(-320px)}}
+@media(prefers-reduced-motion:reduce){.tok,.tok2{animation:none}.prog i{transition:none}}
+@media(max-width:820px){.s{grid-template-columns:minmax(0,1fr);align-content:start}.pic{order:-1}.pic svg{max-height:42vh}.row{grid-template-columns:44px minmax(0,1fr)}.row>div:nth-child(n+3){grid-column:2}}
+
+/* móvil y tableta: altura real de pantalla, cabecera compacta, enlace al índice */
+html,body{height:100dvh}
+.home{display:inline-flex;align-items:center;gap:6px;flex:none;font:700 14px "Red Hat Display",sans-serif;color:var(--bg);background:var(--lo);border-radius:9px;padding:0 12px;min-height:36px;text-decoration:none}
+.home:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+header b{flex:1}
+.nav{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+@media(max-width:600px){body{font-size:16px}header{flex-wrap:wrap;gap:8px 10px;padding:8px 14px}header b{font-size:13px;flex-basis:calc(100% - 110px)}.prog{order:3;flex-basis:100%;max-width:none;height:4px}.nav{gap:8px}.nav button{min-width:0;flex:1;font-size:14px}.nav span{min-width:52px;font-size:14px}}
+</style>
+</head>
+<body>
+<header><a class="home" href="index.html" aria-label="Volver al índice de temas">← Índice</a><b>Lab Magnos · Tema 3 · Trabajar en el servidor desde VS Code</b><div class="prog"><i id="bar"></i></div></header>
+
+<!-- Iconos y flechas reutilizables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="aT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4fc1c6"/></marker>
+<marker id="aC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c9bff"/></marker>
+<marker id="aY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f7e463"/></marker>
+<marker id="aR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e8452c"/></marker>
+<symbol id="i-pc" viewBox="0 0 64 64"><rect x="5" y="8" width="54" height="36" rx="4" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><path d="M32 44v9M20 55h24" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M12 15h40" stroke="currentColor" stroke-opacity=".5" stroke-width="2"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 64 64"><path d="M15 30h33a9 9 0 0 0 0-18 13 13 0 0 0-25-3 10 10 0 0 0-8 21z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><rect x="13" y="34" width="38" height="11" rx="2.5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><rect x="13" y="48" width="38" height="11" rx="2.5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="39.5" r="2" fill="currentColor"/><circle cx="20" cy="53.5" r="2" fill="currentColor"/><path d="M28 39.5h16M28 53.5h16" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-user" viewBox="0 0 64 64"><circle cx="32" cy="20" r="11" fill="currentColor"/><path d="M10 60c0-13 10-22 22-22s22 9 22 22z" fill="currentColor"/></symbol>
+<symbol id="i-crown" viewBox="0 0 64 32"><path d="M8 28L4 6l16 10L32 2l12 14 16-10-4 22z" fill="currentColor"/></symbol>
+<symbol id="i-key" viewBox="0 0 64 64"><circle cx="19" cy="32" r="12" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="4"/><circle cx="19" cy="32" r="4" fill="currentColor"/><path d="M31 32h28M50 32v10M57 32v7" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-lock" viewBox="0 0 64 64"><path d="M21 28v-8a11 11 0 0 1 22 0v8" fill="none" stroke="currentColor" stroke-width="4"/><rect x="12" y="28" width="40" height="30" rx="5" fill="currentColor"/><circle cx="32" cy="40" r="4" fill="#0b1433"/><path d="M32 42v8" stroke="#0b1433" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-open" viewBox="0 0 64 64"><path d="M21 28v-8a11 11 0 0 1 21-4" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><rect x="12" y="28" width="40" height="30" rx="5" fill="currentColor"/><circle cx="32" cy="40" r="4" fill="#0b1433"/><path d="M32 42v8" stroke="#0b1433" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-db" viewBox="0 0 64 64"><path d="M13 13v38c0 4 8.5 7 19 7s19-3 19-7V13" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3"/><ellipse cx="32" cy="13" rx="19" ry="7" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="3"/><path d="M13 26c0 4 8.5 7 19 7s19-3 19-7M13 39c0 4 8.5 7 19 7s19-3 19-7" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 64 64"><path d="M32 5l22 8v17c0 14-10 24-22 29C20 54 10 44 10 30V13z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M22 32l7 7 13-14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-door" viewBox="0 0 64 100"><rect x="6" y="4" width="52" height="92" rx="4" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3.5"/><rect x="14" y="12" width="36" height="30" rx="2" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="2"/><circle cx="48" cy="56" r="3.5" fill="currentColor"/></symbol>
+<symbol id="i-repo" viewBox="0 0 64 64"><path d="M6 14h18l5 6h29v34H6z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="32" r="3.5" fill="currentColor"/><circle cx="24" cy="46" r="3.5" fill="currentColor"/><circle cx="40" cy="36" r="3.5" fill="currentColor"/><path d="M24 35v8M40 39c0 5-8 4-14 6" fill="none" stroke="currentColor" stroke-width="2.5"/></symbol>
+<symbol id="i-compute" viewBox="0 0 64 64"><path d="M14 44h36a10 10 0 0 0 0-20 14 14 0 0 0-27-3 11 11 0 0 0-9 23z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="34" cy="34" r="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M34 24v4M34 40v4M24 34h4M40 34h4M27 27l3 3M38 38l3 3M41 27l-3 3M30 38l-3 3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M22 52h24M26 58h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-app" viewBox="0 0 64 64"><rect x="5" y="9" width="54" height="46" rx="4" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><path d="M5 20h54" stroke="currentColor" stroke-width="3"/><circle cx="12" cy="14.5" r="2" fill="currentColor"/><circle cx="19" cy="14.5" r="2" fill="currentColor"/><rect x="12" y="27" width="18" height="20" rx="2" fill="currentColor" fill-opacity=".5"/><path d="M36 29h16M36 37h16M36 45h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-env" viewBox="0 0 64 64"><rect x="5" y="14" width="54" height="36" rx="4" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3"/><path d="M5 16l27 19 27-19" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="36" r="6" fill="currentColor"/></symbol>
+<symbol id="i-book" viewBox="0 0 64 64"><rect x="12" y="5" width="42" height="54" rx="4" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3"/><path d="M20 5v54" stroke="currentColor" stroke-width="3"/><path d="M27 18h19M27 27h19M27 36h13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-badge" viewBox="0 0 64 64"><rect x="7" y="14" width="50" height="38" rx="5" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3"/><circle cx="22" cy="31" r="6" fill="currentColor"/><path d="M14 45c1-5 4-7 8-7s7 2 8 7M36 27h14M36 35h10" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M26 14V7h12v7" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+<symbol id="i-finger" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 46c-2-5-3-10-2-15 2-9 9-15 17-15s15 7 15 16c0 4-1 8-3 12"/><path d="M24 50c-2-5-3-10-2-15 1-6 5-10 11-10s10 5 10 11c0 5-1 10-4 14"/><path d="M31 54c-2-6-3-12-2-17 0-3 2-5 4-5s4 2 4 5c0 6-1 12-4 17"/><path d="M12 28c3-12 12-19 21-19 7 0 13 3 17 8"/></g></symbol>
+<symbol id="i-safe" viewBox="0 0 64 64"><rect x="6" y="8" width="52" height="48" rx="5" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3"/><circle cx="30" cy="32" r="12" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="30" cy="32" r="3" fill="currentColor"/><path d="M30 20v4M30 40v4M18 32h4M38 32h4M50 24v16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M12 56v4M52 56v4" stroke="currentColor" stroke-width="3"/></symbol>
+<symbol id="i-box" viewBox="0 0 100 60"><rect x="3" y="3" width="94" height="54" rx="3" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="3"/><path d="M17 9v42M31 9v42M45 9v42M59 9v42M73 9v42M87 9v42" stroke="currentColor" stroke-opacity=".55" stroke-width="2.5"/></symbol>
+<symbol id="i-phone" viewBox="0 0 64 64"><path d="M14 10c3-3 8-3 10 1l5 9c1 3 0 5-2 7l-3 3c3 6 8 11 14 14l3-3c2-2 4-3 7-2l9 5c4 2 4 7 1 10l-4 4c-4 4-12 3-22-4C21 47 13 38 9 29 5 21 6 15 10 11z" fill="currentColor"/></symbol>
+<symbol id="i-bot" viewBox="0 0 64 64"><rect x="14" y="18" width="36" height="28" rx="6" fill="currentColor"/><circle cx="25" cy="31" r="4" fill="#0b1433"/><circle cx="39" cy="31" r="4" fill="#0b1433"/><path d="M32 18V9M24 46v9M40 46v9" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="8" r="3.5" fill="currentColor"/></symbol>
+<symbol id="i-plug" viewBox="0 0 64 64"><path d="M22 6v14M42 6v14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M14 20h36v10a18 18 0 0 1-36 0z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3.5"/><path d="M32 48v10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-chart" viewBox="0 0 64 64"><path d="M8 56h50" stroke="currentColor" stroke-width="3"/><rect x="12" y="34" width="9" height="20" fill="currentColor" fill-opacity=".5"/><rect x="27" y="22" width="9" height="32" fill="currentColor" fill-opacity=".7"/><rect x="42" y="10" width="9" height="44" fill="currentColor"/></symbol>
+<symbol id="i-clock" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3.5"/><path d="M32 16v17l11 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-layers" viewBox="0 0 64 64"><path d="M32 8l26 12-26 12L6 20z" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M6 32l26 12 26-12M6 44l26 12 26-12" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></symbol>
+<symbol id="i-term" viewBox="0 0 64 64"><rect x="5" y="9" width="54" height="46" rx="5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><path d="M15 26l9 7-9 7M29 42h18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-buoy" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="none" stroke="currentColor" stroke-width="12"/><g stroke="#eef2ff" stroke-width="12"><path d="M32 7v10M32 47v10M7 32h10M47 32h10"/></g><circle cx="32" cy="32" r="13" fill="none" stroke="currentColor" stroke-width="1"/></symbol>
+<symbol id="i-tag" viewBox="0 0 64 64"><path d="M6 10h26l26 26-22 22L6 32z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="19" cy="22" r="5" fill="currentColor"/></symbol>
+
+</defs>
+</svg>
+
+<main class="deck" id="deck" tabindex="0" aria-label="Diapositivas">
+<!-- PORTADA -->
+<section class="s" aria-label="Portada">
+  <div>
+    <p class="k">Bitácora del lab Magnos · diciembre 2026</p>
+    <h1>Tema 3 · Trabajar en el servidor desde VS Code</h1>
+    <p>La pantalla está en tu PC, pero el trabajo ocurre en <b>veritas</b>. Cómo funciona Remote-SSH, dónde corre cada cosa y cuándo hace falta reenviar un puerto.</p>
+    <p class="mut">Pasa de diapositiva con las flechas ← → del teclado, los botones de abajo o deslizando el dedo en el móvil.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="VS Code en tu PC muestra lo que ocurre en veritas">
+    <use href="#i-pc" x="20" y="110" width="220" height="220" style="color:var(--lo)"/>
+    <text x="130" y="360" class="m">Tu PC: la pantalla</text>
+    <rect x="250" y="200" width="270" height="50" rx="25" fill="#8c9bff" fill-opacity=".14" stroke="#8c9bff" stroke-width="3"/>
+    <text x="385" y="232" class="m ts">SSH :22</text>
+    <use href="#i-cloud" x="540" y="100" width="220" height="220" style="color:var(--cl)"/>
+    <text x="650" y="360" class="m">veritas: el motor</text>
+  </svg></figure>
+</section>
+
+<!-- OBJETIVOS -->
+<section class="s full" aria-label="Objetivos">
+  <div>
+    <p class="k">Antes de empezar</p>
+    <h2>Al terminar sabrás explicar…</h2>
+    <div class="grid">
+      <div class="card"><svg class="ic lo"><use href="#i-pc"/></svg><div><b>Qué corre dónde</b>la ventana en tu PC, el resto en veritas.</div></div>
+      <div class="card"><svg class="ic cl"><use href="#i-plug"/></svg><div><b>Extensiones remotas</b>por qué se instalan "en SSH: lab".</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-door"/></svg><div><b>El panel Ports</b>túneles que abre VS Code por ti.</div></div>
+      <div class="card"><svg class="ic lo"><use href="#i-term"/></svg><div><b>Terminal o tmux</b>cuál sobrevive si cierras.</div></div>
+      <div class="card"><svg class="ic cl"><use href="#i-db"/></svg><div><b>Postgres sin túnel</b>la extensión ya está dentro.</div></div>
+      <div class="card"><svg class="ic no"><use href="#i-clock"/></svg><div><b>Los 70 segundos</b>por qué VS Code y pgAdmin no miden lo mismo.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUÉ CORRE DÓNDE -->
+<section class="s" aria-label="Qué corre dónde">
+  <div>
+    <p class="k">1 · Remote-SSH</p>
+    <h2>La ventana es tuya; el motor está en veritas</h2>
+    <p>Con la extensión <b>Remote-SSH</b>, VS Code se parte en dos:</p>
+    <ul>
+      <li><b class="lo">En tu PC</b>: solo la interfaz. La ventana, los menús, el editor que ves.</li>
+      <li><b class="cl">En veritas</b>: el <b>VS Code Server</b>. Lee y guarda archivos, ejecuta terminales y corre las extensiones.</li>
+    </ul>
+    <p>Es como un <b>mando a distancia</b>: los botones están en tu mano, pero la tele que cambia de canal está en otra habitación. Por eso en la barra de abajo pone <code>SSH: lab</code>.</p>
+    <p class="note">La primera conexión descarga el VS Code Server en <code>~/.vscode-server</code>. Las siguientes lo reutilizan; solo se vuelve a descargar cuando actualizas VS Code.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Interfaz en el PC, servidor de VS Code y extensiones en veritas">
+    <rect x="20" y="40" width="300" height="380" rx="18" fill="#131f4a" stroke="#4fc1c6" stroke-width="3"/>
+    <text x="170" y="78" class="m tb" style="fill:var(--lo)">Tu PC</text>
+    <use href="#i-app" x="95" y="110" width="150" height="150" style="color:var(--lo)"/>
+    <text x="170" y="290" class="m">ventana de VS Code</text>
+    <text x="170" y="318" class="m ts">teclado y pantalla</text>
+    <path d="M325 230 H455" stroke="#8c9bff" stroke-width="3.5" marker-end="url(#aC)"/>
+    <path d="M455 260 H325" stroke="#4fc1c6" stroke-width="3.5" marker-end="url(#aT)"/>
+    <text x="390" y="215" class="m ts">órdenes</text>
+    <text x="390" y="290" class="m ts">resultados</text>
+    <rect x="460" y="40" width="320" height="380" rx="18" fill="#131f4a" stroke="#8c9bff" stroke-width="3"/>
+    <text x="620" y="78" class="m tb">veritas</text>
+    <rect x="490" y="100" width="260" height="60" rx="10" fill="#1a2860"/><text x="620" y="138" class="m">VS Code Server</text>
+    <rect x="490" y="175" width="260" height="60" rx="10" fill="#1a2860"/><text x="620" y="213" class="m">archivos de ~/lab</text>
+    <rect x="490" y="250" width="260" height="60" rx="10" fill="#1a2860"/><text x="620" y="288" class="m">terminales (bash)</text>
+    <rect x="490" y="325" width="260" height="60" rx="10" fill="#1a2860"/><text x="620" y="363" class="m">extensiones</text>
+  </svg></figure>
+</section>
+
+<!-- EXTENSIONES -->
+<section class="s" aria-label="Extensiones remotas">
+  <div>
+    <p class="k">1 · Remote-SSH</p>
+    <h2>Las extensiones se instalan donde trabajan</h2>
+    <p>Por eso al instalar una extensión VS Code ofrece <b>"Install in SSH: lab"</b>: la extensión de Databricks o la de PostgreSQL tienen que estar al lado de los archivos y de la red de veritas.</p>
+    <div class="scroll"><table>
+      <tr><th>Instalada en veritas</th><th>Para qué</th></tr>
+      <tr><td>Python, Pylance, Jupyter</td><td>Editar y ejecutar código del proyecto</td></tr>
+      <tr><td>Databricks</td><td>Login, CLI y despliegue del bundle</td></tr>
+      <tr><td>PostgreSQL (Microsoft)</td><td>Consultas directas a la base <code>maximus</code></td></tr>
+      <tr><td>YAML</td><td>Ayuda al editar <code>databricks.yml</code></td></tr>
+      <tr><td>Claude Code</td><td>El asistente, trabajando dentro de veritas</td></tr>
+    </table></div>
+    <p class="mut">Los temas visuales o atajos de teclado sí se quedan en tu PC: solo afectan a la ventana.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Las extensiones viven dentro de veritas junto a los archivos">
+    <use href="#i-pc" x="20" y="160" width="130" height="130" style="color:var(--lo)"/>
+    <text x="85" y="315" class="m ts">solo temas y atajos</text>
+    <rect x="230" y="40" width="550" height="380" rx="20" fill="#131f4a" stroke="#8c9bff" stroke-width="3"/>
+    <text x="505" y="78" class="m tb">veritas</text>
+    <g>
+      <use href="#i-plug" x="270" y="110" width="80" height="80" style="color:var(--ok)"/><text x="310" y="215" class="m ts">Python</text>
+      <use href="#i-plug" x="400" y="110" width="80" height="80" style="color:var(--ok)"/><text x="440" y="215" class="m ts">Databricks</text>
+      <use href="#i-plug" x="530" y="110" width="80" height="80" style="color:var(--ok)"/><text x="570" y="215" class="m ts">PostgreSQL</text>
+      <use href="#i-plug" x="660" y="110" width="80" height="80" style="color:var(--ok)"/><text x="700" y="215" class="m ts">Claude</text>
+    </g>
+    <use href="#i-repo" x="300" y="270" width="100" height="100" style="color:var(--cl)"/><text x="350" y="395" class="m ts">~/lab</text>
+    <use href="#i-db" x="560" y="270" width="100" height="100" style="color:var(--cl)"/><text x="610" y="395" class="m ts">Postgres</text>
+    <path d="M440 230 L360 268 M570 230 L605 268" stroke="#f7e463" stroke-width="2.5" stroke-dasharray="6 5"/>
+  </svg></figure>
+</section>
+
+<!-- PORTS -->
+<section class="s" aria-label="El panel Ports">
+  <div>
+    <p class="k">2 · Puertos</p>
+    <h2>El panel Ports: túneles que VS Code abre por ti</h2>
+    <p>Cuando quieres ver en tu navegador algo que corre en veritas (Odoo en el 8069), el navegador está <b>fuera</b>. VS Code abre un túnel por la misma conexión SSH: es el <code>ssh -L</code> del tema 1, pero con un clic.</p>
+    <ul>
+      <li>Columna <b>Port</b>: el puerto en veritas (8069).</li>
+      <li>Columna <b>Forwarded Address</b>: la boca en tu PC (<code>localhost:8070</code>; usamos 8070 porque WSL ocupaba el 8069).</li>
+    </ul>
+    <p class="note">Los reenvíos son <b>de cada ventana</b>. Si abres otra carpeta en otra ventana, sus puertos no están. Y solo viven mientras la ventana esté conectada: por eso pgAdmin acabó con su propio <code>.bat</code> (tema 9).</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Navegador en localhost 8070 llega a Odoo en el 8069 de veritas">
+    <use href="#i-app" x="20" y="150" width="120" height="120" style="color:var(--lo)"/>
+    <text x="80" y="295" class="m">Navegador</text>
+    <rect x="145" y="185" width="110" height="46" rx="10" fill="#4fc1c6" fill-opacity=".2" stroke="#4fc1c6" stroke-width="2.5"/>
+    <text x="200" y="215" class="m tm" style="font-size:16px">:8070</text>
+    <rect x="255" y="180" width="320" height="56" rx="28" fill="#8c9bff" fill-opacity=".14" stroke="#8c9bff" stroke-width="3"/>
+    <g class="tok"><circle cx="275" cy="208" r="9" fill="#4fc1c6"/></g>
+    <text x="415" y="270" class="m ts">túnel de la ventana de VS Code</text>
+    <rect x="590" y="60" width="190" height="320" rx="18" fill="#131f4a" stroke="#8c9bff" stroke-width="3"/>
+    <text x="685" y="96" class="m tb">veritas</text>
+    <use href="#i-app" x="640" y="160" width="90" height="90" style="color:var(--cl)"/>
+    <text x="685" y="280" class="m">Odoo</text>
+    <text x="685" y="305" class="m tm ts">127.0.0.1:8069</text>
+    <rect x="160" y="340" width="420" height="80" rx="12" fill="#131f4a" stroke="#2a3a7a" stroke-width="2"/>
+    <text x="180" y="372" class="ts">Port</text><text x="330" y="372" class="ts">Forwarded Address</text>
+    <text x="180" y="402" class="tm">8069</text><text x="330" y="402" class="tm">localhost:8070</text>
+  </svg></figure>
+</section>
+
+<!-- VENTANAS -->
+<section class="s" aria-label="Ventanas y carpetas">
+  <div>
+    <p class="k">2 · Puertos</p>
+    <h2>Abrir otra carpeta abre otra ventana (y otra sesión)</h2>
+    <p>Cada ventana de VS Code es <b>una conexión aparte</b> con veritas, con su propia carpeta, sus terminales y sus puertos. Al abrir <code>magnos_lakehouse</code> desde la ventana de <code>~/lab</code>, VS Code abrió otra ventana y "parecía que se perdía" la primera: seguía ahí, detrás.</p>
+    <p>Truco: si quieres tener varios proyectos a mano en una sola ventana, abre la carpeta madre (<code>~/lab</code>) o usa un <b>workspace</b> con varias carpetas.</p>
+    <p class="note">Si un puerto "desaparece", mira en qué ventana estás: el reenvío vive en la ventana que lo creó.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Dos ventanas de VS Code, cada una con su conexión y sus puertos">
+    <rect x="30" y="60" width="300" height="200" rx="14" fill="#131f4a" stroke="#4fc1c6" stroke-width="3"/>
+    <text x="180" y="100" class="m">Ventana 1 · ~/lab</text>
+    <text x="180" y="140" class="m ts">Ports: 8069 → 8070</text>
+    <rect x="80" y="220" width="300" height="200" rx="14" fill="#131f4a" stroke="#4fc1c6" stroke-width="3"/>
+    <text x="230" y="262" class="m">Ventana 2 · magnos_lakehouse</text>
+    <text x="230" y="302" class="m ts">Ports: (vacío)</text>
+    <path d="M335 150 C 450 150, 480 200, 545 210 M385 330 C 470 330, 490 260, 545 245" stroke="#8c9bff" stroke-width="3" fill="none" marker-end="url(#aC)"/>
+    <use href="#i-cloud" x="550" y="130" width="200" height="200" style="color:var(--cl)"/>
+    <text x="650" y="360" class="m">veritas</text>
+    <text x="650" y="386" class="m ts">dos conexiones SSH</text>
+  </svg></figure>
+</section>
+
+<!-- TERMINAL VS TMUX -->
+<section class="s" aria-label="Terminal o tmux">
+  <div>
+    <p class="k">3 · Terminales</p>
+    <h2>La terminal de VS Code muere con la ventana; tmux no</h2>
+    <p>La terminal integrada de VS Code es un bash <b>en veritas</b>, pero su vida depende de la ventana: si cierras VS Code o se corta la red, lo que corría se interrumpe.</p>
+    <ul>
+      <li>Para algo corto (<code>git status</code>, <code>databricks bundle deploy</code>): terminal de VS Code.</li>
+      <li>Para algo largo (un restore de 20 min, Claude con Remote Control): una sala de <b>tmux</b>.</li>
+    </ul>
+    <p class="note">Puedes abrir tmux <b>dentro</b> de la terminal de VS Code (<code>tmux attach -t odoo</code>). Lo que veas no es de VS Code: es de la sala, y sigue viva cuando cierras.</p>
+    <p class="mut">Ojo: en la sala de Claude, lo que escribes le llega a Claude, no a bash.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="La terminal de VS Code se corta al cerrar; la sala de tmux sigue">
+    <rect x="30" y="70" width="330" height="200" rx="14" fill="#060b1f" stroke="#4fc1c6" stroke-width="3"/>
+    <text x="195" y="55" class="m" style="fill:var(--lo)">Terminal de VS Code</text>
+    <text x="55" y="120" class="tm">$ databricks bundle deploy</text>
+    <text x="55" y="160" class="tm ts">… cierras la ventana</text>
+    <text x="195" y="230" class="m tb" style="fill:var(--no)">✕ se corta</text>
+    <rect x="440" y="70" width="330" height="200" rx="14" fill="#060b1f" stroke="#f7e463" stroke-width="3"/>
+    <text x="605" y="55" class="m" style="fill:var(--ok)">Sala de tmux</text>
+    <text x="465" y="120" class="tm">$ pg_restore … (20 min)</text>
+    <text x="465" y="160" class="tm ts">… cierras la ventana</text>
+    <text x="605" y="230" class="m tb" style="fill:var(--ok)">✓ sigue viva</text>
+    <use href="#i-clock" x="360" y="320" width="80" height="80" style="color:var(--ok)"/>
+    <text x="400" y="430" class="m ts">tareas largas → tmux</text>
+  </svg></figure>
+</section>
+
+<!-- POSTGRES DIRECTO -->
+<section class="s" aria-label="Postgres sin túnel">
+  <div>
+    <p class="k">4 · Postgres en VS Code</p>
+    <h2>La extensión PostgreSQL no necesita túnel</h2>
+    <p>Instalada en veritas, la extensión ya está "dentro del edificio": llama a <code>127.0.0.1:5432</code> directamente, como cualquier programa de veritas.</p>
+    <div class="scroll"><table>
+      <tr><th>Campo</th><th>Valor</th></tr>
+      <tr><td>Server name</td><td><code>127.0.0.1</code> (la máquina)</td></tr>
+      <tr><td>Port</td><td><code>5432</code></td></tr>
+      <tr><td>Database name</td><td><code>maximus</code> (la base dentro de la máquina)</td></tr>
+      <tr><td>Auth</td><td>Password, con el usuario de siempre</td></tr>
+    </table></div>
+    <p class="note bad">El primer intento falló con <i>failed to resolve host 'maximus'</i>: pusimos el nombre de la base en el campo del servidor. Servidor = a qué máquina llamas; base de datos = qué abres dentro.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="pgAdmin en el PC usa túnel; la extensión en veritas va directa">
+    <use href="#i-pc" x="20" y="60" width="110" height="110" style="color:var(--lo)"/>
+    <text x="75" y="190" class="m ts">pgAdmin</text>
+    <rect x="140" y="98" width="290" height="30" rx="15" fill="none" stroke="#f7e463" stroke-width="2.5" stroke-dasharray="7 6"/>
+    <text x="285" y="88" class="m ts">túnel :15433</text>
+    <rect x="440" y="30" width="340" height="400" rx="20" fill="#131f4a" stroke="#8c9bff" stroke-width="3"/>
+    <text x="610" y="420" class="m tb">veritas</text>
+    <use href="#i-db" x="560" y="170" width="110" height="110" style="color:var(--cl)"/>
+    <text x="615" y="300" class="m tm ts">127.0.0.1:5432</text>
+    <path d="M430 113 C 520 113, 560 140, 590 168" stroke="#f7e463" stroke-width="2.5" fill="none" marker-end="url(#aY)"/>
+    <use href="#i-plug" x="470" y="320" width="70" height="70" style="color:var(--lo)"/>
+    <text x="505" y="410" class="m ts">extensión</text>
+    <path d="M530 330 L585 282" stroke="#f7e463" stroke-width="3" marker-end="url(#aY)"/>
+    <text x="640" y="350" class="ts" style="fill:var(--ok)">directo</text>
+  </svg></figure>
+</section>
+
+<!-- 70 SEGUNDOS -->
+<section class="s" aria-label="Por qué tardó 70 segundos">
+  <div>
+    <p class="k">4 · Postgres en VS Code</p>
+    <h2>70 s frente a 7 s: no estaban haciendo lo mismo</h2>
+    <p>La misma consulta (<code>bi.fact_ventas_detalle</code>, 126.853 filas) tardó 7 s en pgAdmin y 1 min 10 s en VS Code. Medido en veritas sin interfaz:</p>
+    <div class="scroll"><table>
+      <tr><th>Prueba</th><th>Tiempo</th></tr>
+      <tr><td>Todas las filas</td><td>13–20 s</td></tr>
+      <tr><td>Solo 1.000 filas</td><td>4,7 s</td></tr>
+    </table></div>
+    <ul>
+      <li><b>pgAdmin</b> trae las primeras 1.000 filas y pide el resto si bajas: es una muestra.</li>
+      <li><b>La extensión</b> trae las 126.853 de golpe (~20 MB), las envía a tu PC y las pinta todas.</li>
+    </ul>
+    <p class="note">Para explorar: <code>LIMIT 1000</code>. Para contar: <code>count(*)</code> o <code>group by</code>. Mover tablas enteras es trabajo de Databricks o Power BI.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="pgAdmin trae una muestra de mil filas; la extensión trae la tabla entera">
+    <text x="200" y="40" class="m tb" style="fill:var(--lo)">pgAdmin</text>
+    <rect x="80" y="70" width="240" height="60" rx="8" fill="#4fc1c6"/>
+    <text x="200" y="108" class="m" style="fill:#0b1433;font-weight:700">1.000 filas</text>
+    <text x="200" y="165" class="m ts">el resto, si bajas</text>
+    <text x="200" y="210" class="m tb">≈ 5–7 s</text>
+    <text x="580" y="40" class="m tb" style="fill:var(--cl)">Extensión VS Code</text>
+    <g fill="#8c9bff"><rect x="460" y="70" width="240" height="40" rx="6"/><rect x="460" y="115" width="240" height="40" rx="6"/><rect x="460" y="160" width="240" height="40" rx="6"/><rect x="460" y="205" width="240" height="40" rx="6"/><rect x="460" y="250" width="240" height="40" rx="6"/><rect x="460" y="295" width="240" height="40" rx="6"/></g>
+    <text x="580" y="370" class="m">126.853 filas · ~20 MB</text>
+    <text x="580" y="410" class="m tb" style="fill:var(--no)">≈ 70 s</text>
+    <path d="M400 60 V430" stroke="#2a3a7a" stroke-width="2" stroke-dasharray="6 6"/>
+  </svg></figure>
+</section>
+
+<!-- REPASO -->
+<section class="s full" aria-label="Repaso">
+  <div>
+    <p class="k">Repaso activo</p>
+    <h2>Ponte a prueba: responde antes de girar la tarjeta</h2>
+    <p class="mut">Pulsa cada tarjeta para ver la respuesta.</p>
+    <div class="flip" id="flip"></div>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section class="s full" aria-label="Siete ideas">
+  <div>
+    <p class="k">Para llevarte</p>
+    <h2>Siete ideas en siete líneas</h2>
+    <div class="rows">
+      <div class="card"><svg class="ic lo"><use href="#i-pc"/></svg><div><b>Mando a distancia</b>la ventana en tu PC; archivos, terminales y extensiones en veritas.</div></div>
+      <div class="card"><svg class="ic cl"><use href="#i-plug"/></svg><div><b>Extensiones</b>se instalan en "SSH: lab", al lado de lo que usan.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-door"/></svg><div><b>Ports</b>túneles automáticos, uno por ventana y solo mientras está conectada.</div></div>
+      <div class="card"><svg class="ic lo"><use href="#i-app"/></svg><div><b>Ventanas</b>cada carpeta abierta aparte es otra conexión con sus propios puertos.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-term"/></svg><div><b>tmux</b>para tareas largas; la terminal de VS Code muere con la ventana.</div></div>
+      <div class="card"><svg class="ic cl"><use href="#i-db"/></svg><div><b>Postgres directo</b>la extensión llama a 127.0.0.1:5432 sin túnel.</div></div>
+      <div class="card"><svg class="ic no"><use href="#i-clock"/></svg><div><b>LIMIT</b>para explorar; las tablas enteras, para Databricks o Power BI.</div></div>
+    </div>
+    <p class="mut" style="margin-top:14px">Siguiente: Tema 4 · Migración de Odoo dev desde WSL.</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="nav" aria-label="Navegación">
+  <button id="prev" type="button">← Anterior</button>
+  <span id="cnt">1 / 1</span>
+  <button id="next" type="button">Siguiente →</button>
+</nav>
+
+<script>
+{
+  const Q = [
+      [
+          "Con Remote-SSH, ¿dónde se guardan los archivos que editas?",
+          "En veritas. En tu PC solo está la ventana; el VS Code Server lee y guarda en el servidor."
+      ],
+      [
+          "¿Por qué la extensión de Databricks se instala 'en SSH: lab'?",
+          "Porque trabaja con los archivos, la CLI y la red de veritas: tiene que estar al lado de lo que usa."
+      ],
+      [
+          "Abres otra carpeta y el puerto 8070 'desaparece'. ¿Qué ha pasado?",
+          "Los reenvíos son de cada ventana. El 8070 sigue en la ventana que lo creó."
+      ],
+      [
+          "Vas a lanzar un restore de 20 minutos. ¿Terminal de VS Code o tmux?",
+          "tmux: sigue vivo aunque cierres VS Code o se corte la red."
+      ],
+      [
+          "¿Por qué la extensión PostgreSQL no necesita túnel?",
+          "Porque corre dentro de veritas y llama a 127.0.0.1:5432, una extensión interna."
+      ],
+      [
+          "'failed to resolve host maximus': ¿qué estaba mal?",
+          "Pusimos el nombre de la base de datos en el campo del servidor. Servidor: 127.0.0.1; base: maximus."
+      ],
+      [
+          "¿Por qué pgAdmin parecía 10 veces más rápido que VS Code?",
+          "pgAdmin trae solo 1.000 filas; la extensión trae las 126.853 y las pinta todas."
+      ]
+  ];
+  const esc = t => t.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  const flip = document.getElementById("flip");
+  flip.innerHTML = Q.map((q, i) => `<button class="fc" type="button" id="fc${i}" aria-expanded="false"><span class="q">${i + 1}. ${esc(q[0])}</span><span class="a">${esc(q[1])}</span><span class="h">Pulsa para ver la respuesta</span></button>`).join("");
+  flip.addEventListener("click", e => {
+    const b = e.target.closest(".fc");
+    if (!b) return;
+    b.classList.toggle("on");
+    b.setAttribute("aria-expanded", b.classList.contains("on"));
+  });
+
+  // ventanas del edificio (diapositiva 4)
+  const win = document.getElementById("win");
+  if (win) {
+  let w = "";
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) {
+    const hi = r === 2 && c === 3;
+    w += `<rect x="${272 + c * 68}" y="${52 + r * 62}" width="50" height="40" rx="4" fill="${hi ? "#f7e463" : "#1a2860"}" stroke="${hi ? "#f7e463" : "#2a3a7a"}" stroke-width="2"/>`;
+  }
+  win.innerHTML = w;
+  }
+
+  const deck = document.getElementById("deck");
+  const slides = [...deck.querySelectorAll(".s")];
+  const prev = document.getElementById("prev");
+  const next = document.getElementById("next");
+  const cnt = document.getElementById("cnt");
+  const bar = document.getElementById("bar");
+  const cur = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const n = Math.max(0, Math.min(slides.length - 1, i));
+    deck.scrollTo({ left: n * deck.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  const paint = () => {
+    const i = cur();
+    cnt.textContent = `${i + 1} / ${slides.length}`;
+    bar.style.width = `${((i + 1) / slides.length) * 100}%`;
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+  };
+  prev.addEventListener("click", () => go(cur() - 1));
+  next.addEventListener("click", () => go(cur() + 1));
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(cur() + 1); }
+    if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(cur() - 1); }
+  });
+  let t;
+  deck.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(paint, 60); });
+  const ro = new ResizeObserver(() => { paint(); });
+  ro.observe(deck);
+  paint();
+  deck.focus();
+}
+</script>
+</body>
+</html>

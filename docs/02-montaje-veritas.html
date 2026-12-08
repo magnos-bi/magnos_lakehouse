@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montaje de veritas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, clear, one idea per slide
+   IDEA a weather-chart style field guide: each concept drawn as the real-world object it behaves like
+   PICTURE one custom diagram per slide, built from a fixed icon set (PC, cloud server, user, key, padlock...)
+   COLOUR navy ground; teal = your machine, periwinkle = the cloud, yellow = security/OK, red = blocked
+   TYPE Red Hat Display 800 for titles + Red Hat Text for body, Red Hat Mono for commands
+   LAYOUT horizontal snap deck; text column left, diagram right; stacked on phones */
+:root{color-scheme:dark;--bg:#0b1433;--pan:#131f4a;--pan2:#1a2860;--ink:#eef2ff;--mut:#a9b4dd;--lo:#4fc1c6;--cl:#8c9bff;--ok:#f7e463;--no:#e8452c;--line:#2a3a7a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Red Hat Text",system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(3vw,16px);border-bottom:1px solid var(--line)}
+header b{font:700 15px "Red Hat Display",sans-serif;color:var(--mut)}
+.prog{flex:1;max-width:340px;height:6px;background:var(--pan2);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.deck{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:none}
+.deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(18px,3vw,44px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:clamp(18px,3vw,48px);align-items:center;align-content:center}
+.s.full{grid-template-columns:minmax(0,1fr);align-content:start;max-width:1240px;margin:0 auto;width:100%}
+h1,h2{font-family:"Red Hat Display",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(36px,5.5vw,64px)}
+h2{font-size:clamp(28px,3.6vw,44px)}
+.k{font:700 14px "Red Hat Display",sans-serif;color:var(--ok);margin:0 0 8px}
+p{margin:0 0 12px;max-width:62ch}
+ul,ol{margin:0 0 12px;padding-left:1.2em}
+li{margin:4px 0}
+.mut{color:var(--mut)}
+.lo{color:var(--lo)}.cl{color:var(--cl)}.ok{color:var(--ok)}.no{color:var(--no)}
+code,.mono{font-family:"Red Hat Mono",monospace;font-size:.92em;overflow-wrap:anywhere}
+code{background:var(--pan2);padding:1px 6px;border-radius:5px}
+pre{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:0 0 12px;font:15px/1.5 "Red Hat Mono",monospace}
+.note{border-left:4px solid var(--ok);background:var(--pan);padding:10px 14px;border-radius:0 10px 10px 0;margin:10px 0}
+.note.bad{border-color:var(--no)}
+figure{margin:0}
+.pic svg{width:100%;height:auto;max-height:68vh;display:block}
+svg text{fill:var(--ink);font-family:"Red Hat Text",sans-serif;font-size:20px}
+svg .ts{font-size:16px;fill:var(--mut)}
+svg .tb{font-size:24px;font-weight:700;font-family:"Red Hat Display",sans-serif}
+svg .m{text-anchor:middle}
+svg .tm{font-family:"Red Hat Mono",monospace;font-size:17px}
+.ic{width:1.6em;height:1.6em;vertical-align:-.45em;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:10px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;gap:14px;align-items:flex-start}
+.card .ic{width:44px;height:44px}
+.card b{display:block;font-family:"Red Hat Display",sans-serif;font-size:18px;margin-bottom:2px}
+.rows{display:grid;gap:12px;margin-top:8px}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.row .ic{width:48px;height:48px}
+.row small{display:block;color:var(--mut);font-size:13px}
+.cmd{font:500 clamp(20px,3vw,34px) "Red Hat Mono",monospace;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-start;margin:18px 0 22px}
+.cmd span{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cmd.sm{font-size:clamp(15px,2vw,24px)}
+.cmd em{font:500 14px "Red Hat Text",sans-serif;font-style:normal;padding:3px 8px;border-radius:6px;text-align:center;max-width:16ch}
+.cmd .a{color:var(--lo)}.cmd .a em{background:color-mix(in srgb,var(--lo) 20%,transparent)}
+.cmd .b{color:var(--cl)}.cmd .b em{background:color-mix(in srgb,var(--cl) 20%,transparent)}
+.cmd .c{color:var(--ok)}.cmd .c em{background:color-mix(in srgb,var(--ok) 20%,transparent)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500}
+.scroll{overflow-x:auto}
+.flip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.fc{font:inherit;color:inherit;text-align:left;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:150px;cursor:pointer;display:flex;flex-direction:column;gap:10px}
+.fc:hover{border-color:var(--cl)}
+.fc:focus-visible,.nav button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.fc .q{font-weight:700}
+.fc .a{display:none;color:var(--ok)}
+.fc.on .a{display:block}
+.fc .h{font-size:13px;color:var(--mut);margin-top:auto}
+.fc.on .h{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;margin-top:8px}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 16px;border-top:1px solid var(--line)}
+.nav button{font:700 15px "Red Hat Display",sans-serif;color:var(--bg);background:var(--ok);border:0;border-radius:10px;min-height:44px;min-width:110px;padding:0 16px;cursor:pointer}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav span{color:var(--mut);font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
+.tok{animation:go 3.2s linear infinite}
+@keyframes go{from{transform:translateX(0)}to{transform:translateX(320px)}}
+.tok2{animation:back 3.2s linear infinite}
+@keyframes back{from{transform:translateX(0)}to{transform:translateX(-320px)}}
+@media(prefers-reduced-motion:reduce){.tok,.tok2{animation:none}.prog i{transition:none}}
+@media(max-width:820px){.s{grid-template-columns:minmax(0,1fr);align-content:start}.pic{order:-1}.pic svg{max-height:42vh}.row{grid-template-columns:44px minmax(0,1fr)}.row>div:nth-child(n+3){grid-column:2}}
+
+/* móvil y tableta: altura real de pantalla, cabecera compacta, enlace al índice */
+html,body{height:100dvh}
+.home{display:inline-flex;align-items:center;gap:6px;flex:none;font:700 14px "Red Hat Display",sans-serif;color:var(--bg);background:var(--lo);border-radius:9px;padding:0 12px;min-height:36px;text-decoration:none}
+.home:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+header b{flex:1}
+.nav{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+@media(max-width:600px){body{font-size:16px}header{flex-wrap:wrap;gap:8px 10px;padding:8px 14px}header b{font-size:13px;flex-basis:calc(100% - 110px)}.prog{order:3;flex-basis:100%;max-width:none;height:4px}.nav{gap:8px}.nav button{min-width:0;flex:1;font-size:14px}.nav span{min-width:52px;font-size:14px}}
+</style>
+</head>
+<body>
+<header><a class="home" href="index.html" aria-label="Volver al índice de temas">← Índice</a><b>Lab Magnos · Tema 2 · Montaje del servidor veritas</b><div class="prog"><i id="bar"></i></div></header>
+
+<!-- Iconos y flechas reutilizables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="aT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4fc1c6"/></marker>
+<marker id="aC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c9bff"/></marker>
+<marker id="aY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f7e463"/></marker>
+<marker id="aR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e8452c"/></marker>
+<symbol id="i-pc" viewBox="0 0 64 64"><rect x="5" y="8" width="54" height="36" rx="4" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><path d="M32 44v9M20 55h24" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M12 15h40" stroke="currentColor" stroke-opacity=".5" stroke-width="2"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 64 64"><path d="M15 30h33a9 9 0 0 0 0-18 13 13 0 0 0-25-3 10 10 0 0 0-8 21z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><rect x="13" y="34" width="38" height="11" rx="2.5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><rect x="13" y="48" width="38" height="11" rx="2.5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="39.5" r="2" fill="currentColor"/><circle cx="20" cy="53.5" r="2" fill="currentColor"/><path d="M28 39.5h16M28 53.5h16" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-user" viewBox="0 0 64 64"><circle cx="32" cy="20" r="11" fill="currentColor"/><path d="M10 60c0-13 10-22 22-22s22 9 22 22z" fill="currentColor"/></symbol>
+<symbol id="i-crown" viewBox="0 0 64 32"><path d="M8 28L4 6l16 10L32 2l12 14 16-10-4 22z" fill="currentColor"/></symbol>
+<symbol id="i-key" viewBox="0 0 64 64"><circle cx="19" cy="32" r="12" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="4"/><circle cx="19" cy="32" r="4" fill="currentColor"/><path d="M31 32h28M50 32v10M57 32v7" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-lock" viewBox="0 0 64 64"><path d="M21 28v-8a11 11 0 0 1 22 0v8" fill="none" stroke="currentColor" stroke-width="4"/><rect x="12" y="28" width="40" height="30" rx="5" fill="currentColor"/><circle cx="32" cy="40" r="4" fill="#0b1433"/><path d="M32 42v8" stroke="#0b1433" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-open" viewBox="0 0 64 64"><path d="M21 28v-8a11 11 0 0 1 21-4" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><rect x="12" y="28" width="40" height="30" rx="5" fill="currentColor"/><circle cx="32" cy="40" r="4" fill="#0b1433"/><path d="M32 42v8" stroke="#0b1433" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-db" viewBox="0 0 64 64"><path d="M13 13v38c0 4 8.5 7 19 7s19-3 19-7V13" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3"/><ellipse cx="32" cy="13" rx="19" ry="7" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="3"/><path d="M13 26c0 4 8.5 7 19 7s19-3 19-7M13 39c0 4 8.5 7 19 7s19-3 19-7" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 64 64"><path d="M32 5l22 8v17c0 14-10 24-22 29C20 54 10 44 10 30V13z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M22 32l7 7 13-14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-door" viewBox="0 0 64 100"><rect x="6" y="4" width="52" height="92" rx="4" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3.5"/><rect x="14" y="12" width="36" height="30" rx="2" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="2"/><circle cx="48" cy="56" r="3.5" fill="currentColor"/></symbol>
+<symbol id="i-repo" viewBox="0 0 64 64"><path d="M6 14h18l5 6h29v34H6z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="32" r="3.5" fill="currentColor"/><circle cx="24" cy="46" r="3.5" fill="currentColor"/><circle cx="40" cy="36" r="3.5" fill="currentColor"/><path d="M24 35v8M40 39c0 5-8 4-14 6" fill="none" stroke="currentColor" stroke-width="2.5"/></symbol>
+<symbol id="i-compute" viewBox="0 0 64 64"><path d="M14 44h36a10 10 0 0 0 0-20 14 14 0 0 0-27-3 11 11 0 0 0-9 23z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="34" cy="34" r="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M34 24v4M34 40v4M24 34h4M40 34h4M27 27l3 3M38 38l3 3M41 27l-3 3M30 38l-3 3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M22 52h24M26 58h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-app" viewBox="0 0 64 64"><rect x="5" y="9" width="54" height="46" rx="4" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><path d="M5 20h54" stroke="currentColor" stroke-width="3"/><circle cx="12" cy="14.5" r="2" fill="currentColor"/><circle cx="19" cy="14.5" r="2" fill="currentColor"/><rect x="12" y="27" width="18" height="20" rx="2" fill="currentColor" fill-opacity=".5"/><path d="M36 29h16M36 37h16M36 45h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-env" viewBox="0 0 64 64"><rect x="5" y="14" width="54" height="36" rx="4" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3"/><path d="M5 16l27 19 27-19" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="36" r="6" fill="currentColor"/></symbol>
+<symbol id="i-book" viewBox="0 0 64 64"><rect x="12" y="5" width="42" height="54" rx="4" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3"/><path d="M20 5v54" stroke="currentColor" stroke-width="3"/><path d="M27 18h19M27 27h19M27 36h13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-badge" viewBox="0 0 64 64"><rect x="7" y="14" width="50" height="38" rx="5" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3"/><circle cx="22" cy="31" r="6" fill="currentColor"/><path d="M14 45c1-5 4-7 8-7s7 2 8 7M36 27h14M36 35h10" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M26 14V7h12v7" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+<symbol id="i-finger" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 46c-2-5-3-10-2-15 2-9 9-15 17-15s15 7 15 16c0 4-1 8-3 12"/><path d="M24 50c-2-5-3-10-2-15 1-6 5-10 11-10s10 5 10 11c0 5-1 10-4 14"/><path d="M31 54c-2-6-3-12-2-17 0-3 2-5 4-5s4 2 4 5c0 6-1 12-4 17"/><path d="M12 28c3-12 12-19 21-19 7 0 13 3 17 8"/></g></symbol>
+<symbol id="i-safe" viewBox="0 0 64 64"><rect x="6" y="8" width="52" height="48" rx="5" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3"/><circle cx="30" cy="32" r="12" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="30" cy="32" r="3" fill="currentColor"/><path d="M30 20v4M30 40v4M18 32h4M38 32h4M50 24v16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M12 56v4M52 56v4" stroke="currentColor" stroke-width="3"/></symbol>
+<symbol id="i-box" viewBox="0 0 100 60"><rect x="3" y="3" width="94" height="54" rx="3" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="3"/><path d="M17 9v42M31 9v42M45 9v42M59 9v42M73 9v42M87 9v42" stroke="currentColor" stroke-opacity=".55" stroke-width="2.5"/></symbol>
+<symbol id="i-phone" viewBox="0 0 64 64"><path d="M14 10c3-3 8-3 10 1l5 9c1 3 0 5-2 7l-3 3c3 6 8 11 14 14l3-3c2-2 4-3 7-2l9 5c4 2 4 7 1 10l-4 4c-4 4-12 3-22-4C21 47 13 38 9 29 5 21 6 15 10 11z" fill="currentColor"/></symbol>
+<symbol id="i-bot" viewBox="0 0 64 64"><rect x="14" y="18" width="36" height="28" rx="6" fill="currentColor"/><circle cx="25" cy="31" r="4" fill="#0b1433"/><circle cx="39" cy="31" r="4" fill="#0b1433"/><path d="M32 18V9M24 46v9M40 46v9" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="8" r="3.5" fill="currentColor"/></symbol>
+<symbol id="i-term" viewBox="0 0 64 64"><rect x="5" y="9" width="54" height="46" rx="5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><path d="M15 26l9 7-9 7M29 42h18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-buoy" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="none" stroke="currentColor" stroke-width="12"/><g stroke="#eef2ff" stroke-width="12"><path d="M32 7v10M32 47v10M7 32h10M47 32h10"/></g><circle cx="32" cy="32" r="13" fill="none" stroke="currentColor" stroke-width="1"/></symbol>
+<symbol id="i-tag" viewBox="0 0 64 64"><path d="M6 10h26l26 26-22 22L6 32z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="19" cy="22" r="5" fill="currentColor"/></symbol>
+
+</defs>
+</svg>
+
+<main class="deck" id="deck" tabindex="0" aria-label="Diapositivas">
+<!-- 1 PORTADA -->
+<section class="s" aria-label="Portada">
+  <div>
+    <p class="k">Bitácora del lab Magnos · 4–6 de diciembre de 2026</p>
+    <h1>Tema 2 · Montaje del servidor veritas</h1>
+    <p>Cómo pasamos de un servidor recién comprado, con root y contraseña, a una máquina blindada con <b>una sola puerta</b>, <b>tu propio usuario</b> y las herramientas del lab instaladas.</p>
+    <p class="mut">Pasa de diapositiva con las flechas ← → del teclado, los botones de abajo o deslizando el dedo en el móvil.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Un servidor desprotegido se convierte en uno blindado">
+    <use href="#i-cloud" x="20" y="120" width="190" height="190" style="color:var(--mut)"/>
+    <text x="115" y="340" class="m">Día 1: recién comprado</text>
+    <text x="115" y="366" class="m ts">root + contraseña</text>
+    <use href="#i-open" x="150" y="90" width="60" height="60" style="color:var(--no)"/>
+    <path d="M230 215 H360" stroke="#f7e463" stroke-width="4" marker-end="url(#aY)"/>
+    <text x="295" y="198" class="m ts">tema 2</text>
+    <rect x="380" y="60" width="400" height="330" rx="24" fill="#131f4a" stroke="#8c9bff" stroke-width="3"/>
+    <rect x="380" y="60" width="26" height="330" fill="#b8402a"/>
+    <rect x="380" y="185" width="26" height="70" fill="#f7e463" fill-opacity=".3" stroke="#f7e463" stroke-width="2"/>
+    <use href="#i-shield" x="420" y="180" width="80" height="80" style="color:var(--ok)"/>
+    <use href="#i-cloud" x="540" y="90" width="200" height="200" style="color:var(--cl)"/>
+    <use href="#i-user" x="520" y="290" width="70" height="70" style="color:var(--lo)"/>
+    <use href="#i-key" x="585" y="310" width="50" height="50" style="color:var(--ok)"/>
+    <text x="680" y="425" class="m">veritas, blindado</text>
+  </svg></figure>
+</section>
+
+<!-- 2 OBJETIVOS -->
+<section class="s full" aria-label="Objetivos">
+  <div>
+    <p class="k">Antes de empezar</p>
+    <h2>Al terminar sabrás explicar…</h2>
+    <div class="grid">
+      <div class="card"><svg class="ic cl"><use href="#i-cloud"/></svg><div><b>La ficha de veritas</b>qué compramos y qué significa cada número.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-shield"/></svg><div><b>Las capas de defensa</b>firewall, portero y usuario, de fuera hacia dentro.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-safe"/></svg><div><b>Las cinco credenciales</b>qué abre cada una y cuál no.</div></div>
+      <div class="card"><svg class="ic lo"><use href="#i-term"/></svg><div><b>Los pasos del blindaje</b>en orden, y por qué el orden importa.</div></div>
+      <div class="card"><svg class="ic cl"><use href="#i-box"/></svg><div><b>Las herramientas</b>Docker, tmux, Claude Code y compañía.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-tag"/></svg><div><b>El nombre veritas</b>y por qué no se borra al reiniciar.</div></div>
+      <div class="card"><svg class="ic no"><use href="#i-buoy"/></svg><div><b>El plan de emergencia</b>qué hacer si te quedas fuera.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 FICHA -->
+<section class="s" aria-label="La ficha de veritas">
+  <div>
+    <p class="k">1 · Qué compramos</p>
+    <h2>La ficha técnica de veritas</h2>
+    <p>Un <b>Cloud VPS 6</b> de Contabo, en Alemania. Es un apartamento en un edificio compartido (tema 1): tus paredes son tuyas, el ascensor no.</p>
+    <div class="scroll"><table>
+      <tr><th>Dato</th><th>Valor</th><th>Para qué importa</th></tr>
+      <tr><td>Sistema</td><td>Ubuntu 24.04 LTS</td><td>LTS = soporte 5 años: parches sin sustos</td></tr>
+      <tr><td>CPU</td><td>6 vCPU compartidas</td><td>Cálculo de consultas; varía según el vecino</td></tr>
+      <tr><td>RAM</td><td>12 GB</td><td>Odoo + Postgres hoy usan unos 7 GB</td></tr>
+      <tr><td>Disco</td><td>193 GB (usa 23)</td><td>Dumps, backups, imágenes Docker</td></tr>
+      <tr><td>Swap</td><td>4 GB</td><td>Memoria de emergencia en disco</td></tr>
+      <tr><td>Tipo</td><td><code>kvm</code></td><td>Confirma que es una máquina virtual</td></tr>
+    </table></div>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Ficha de veritas con CPU, RAM y disco">
+    <rect x="120" y="30" width="560" height="400" rx="22" fill="#131f4a" stroke="#8c9bff" stroke-width="3"/>
+    <use href="#i-cloud" x="150" y="55" width="110" height="110" style="color:var(--cl)"/>
+    <text x="280" y="105" class="tb" style="font-size:40px">veritas</text>
+    <text x="282" y="138" class="ts">Contabo · Cloud VPS 6 · Ubuntu 24.04</text>
+    <g>
+      <text x="160" y="215">CPU</text><text x="640" y="215" text-anchor="end" class="tb">6 vCPU</text>
+      <g fill="#8c9bff"><rect x="160" y="228" width="72" height="22" rx="4"/><rect x="242" y="228" width="72" height="22" rx="4"/><rect x="324" y="228" width="72" height="22" rx="4"/><rect x="406" y="228" width="72" height="22" rx="4"/><rect x="488" y="228" width="72" height="22" rx="4"/><rect x="570" y="228" width="70" height="22" rx="4"/></g>
+      <text x="160" y="290">RAM</text><text x="640" y="290" text-anchor="end" class="tb">12 GB</text>
+      <rect x="160" y="303" width="480" height="22" rx="4" fill="#1a2860"/><rect x="160" y="303" width="292" height="22" rx="4" fill="#4fc1c6"/>
+      <text x="460" y="345" class="ts">usado hoy: ~7,3 GB</text>
+      <text x="160" y="385">Disco</text><text x="640" y="385" text-anchor="end" class="tb">193 GB</text>
+      <rect x="160" y="398" width="480" height="14" rx="4" fill="#1a2860"/><rect x="160" y="398" width="57" height="14" rx="4" fill="#f7e463"/>
+    </g>
+  </svg></figure>
+</section>
+
+<!-- 4 CAPAS -->
+<section class="s" aria-label="Las capas de defensa">
+  <div>
+    <p class="k">2 · La idea de fondo</p>
+    <h2>Defensa por capas: como una cebolla</h2>
+    <p>Ninguna protección es perfecta, así que se ponen <b>varias, una dentro de otra</b>. Para llegar al centro hay que pasar todas:</p>
+    <ol>
+      <li><b class="no">Firewall (ufw)</b>: solo existe la puerta 22.</li>
+      <li><b class="ok">Portero (sshd)</b>: solo llaves, nada de contraseñas, y root no entra.</li>
+      <li><b class="lo">Tu usuario (magnosbi)</b>: un usuario normal. Para tareas de administrador, <code>sudo</code> y tu contraseña.</li>
+    </ol>
+    <p class="note">Si alguien se saltara una capa, aún le quedarían las otras. Eso es lo que hicimos el 4 de diciembre, capa a capa.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Capas concéntricas: firewall, portero, usuario">
+    <rect x="250" y="20" width="530" height="420" rx="40" fill="#131f4a" stroke="#e8452c" stroke-width="10" stroke-dasharray="40 10"/>
+    <rect x="245" y="185" width="20" height="90" fill="#f7e463"/>
+    <text x="515" y="58" class="m" style="fill:var(--no)">1 · ufw: solo puerta 22</text>
+    <rect x="320" y="80" width="400" height="300" rx="30" fill="#1a2860" stroke="#f7e463" stroke-width="4"/>
+    <text x="520" y="115" class="m" style="fill:var(--ok)">2 · sshd: solo llave, sin root</text>
+    <circle cx="520" cy="255" r="95" fill="#0b1433" stroke="#4fc1c6" stroke-width="4"/>
+    <use href="#i-user" x="475" y="195" width="90" height="90" style="color:var(--lo)"/>
+    <text x="520" y="310" class="m">3 · magnosbi</text>
+    <use href="#i-crown" x="565" y="180" width="44" height="22" style="color:var(--ok)"/>
+    <text x="625" y="198" class="ts">sudo</text>
+    <use href="#i-pc" x="20" y="170" width="110" height="110" style="color:var(--lo)"/>
+    <use href="#i-key" x="100" y="240" width="50" height="50" style="color:var(--ok)"/>
+    <path d="M155 230 H240" stroke="#4fc1c6" stroke-width="3" marker-end="url(#aT)"/>
+    <use href="#i-bot" x="40" y="40" width="60" height="60" style="color:var(--no)"/>
+    <path d="M105 75 L240 95" stroke="#e8452c" stroke-width="2.5" marker-end="url(#aR)"/>
+    <use href="#i-bot" x="40" y="360" width="60" height="60" style="color:var(--no)"/>
+    <path d="M105 385 L240 370" stroke="#e8452c" stroke-width="2.5" marker-end="url(#aR)"/>
+  </svg></figure>
+</section>
+
+<!-- 5 CREDENCIALES -->
+<section class="s full" aria-label="Las cinco credenciales">
+  <div>
+    <p class="k">2 · La idea de fondo</p>
+    <h2>Cinco credenciales, cada una con su trabajo</h2>
+    <p>Contraseña y llave no son lo mismo. Ninguna de estas se escribe aquí: viven en tu gestor de contraseñas.</p>
+    <div class="rows">
+      <div class="row"><svg class="ic cl"><use href="#i-app"/></svg><div><small>Credencial</small><b>Web de Contabo</b><small>contraseña + 2FA</small></div><div><small>Abre</small>Panel, facturas, reinicios y <b>consola VNC</b></div><div><small>Ojo</small>Guarda el último código de recuperación</div></div>
+      <div class="row"><svg class="ic ok"><use href="#i-crown"/></svg><div><small>Credencial</small><b>root</b><small>contraseña</small></div><div><small>Abre</small>Ya <b>no</b> sirve por SSH</div><div><small>Ojo</small>Solo para emergencias, por VNC</div></div>
+      <div class="row"><svg class="ic lo"><use href="#i-user"/></svg><div><small>Credencial</small><b>magnosbi</b><small>contraseña</small></div><div><small>Abre</small><code>sudo</code> y la consola VNC</div><div><small>Ojo</small><b>No abre SSH</b></div></div>
+      <div class="row"><svg class="ic ok"><use href="#i-key"/></svg><div><small>Credencial</small><b>id_vps_lab</b><small>llave SSH</small></div><div><small>Abre</small>La <b>única</b> forma de entrar por SSH</div><div><small>Ojo</small>Haz copia del archivo privado</div></div>
+      <div class="row"><svg class="ic ok"><use href="#i-safe"/></svg><div><small>Credencial</small><b>Passphrase</b><small>contraseña de la llave</small></div><div><small>Abre</small>Desbloquea <code>id_vps_lab</code> en tu PC</div><div><small>Ojo</small>Sin ella, una copia robada no sirve</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 FASE A -->
+<section class="s" aria-label="Primer contacto">
+  <div>
+    <p class="k">3 · Paso a paso · A</p>
+    <h2>Primer contacto: entrar, actualizar y medir</h2>
+    <p>La primera vez se entra como <b>root</b> con la contraseña que dio Contabo. SSH enseña la <b>huella</b> del servidor: respondes <code>yes</code> y tu PC la recuerda (tema 1).</p>
+<pre>ssh root@&lt;ip-de-veritas&gt;        # en tu PC
+apt update &amp;&amp; apt upgrade -y     # en el servidor
+nproc &amp;&amp; free -h &amp;&amp; df -h /</pre>
+    <ul>
+      <li><code>apt update</code> descarga la lista de parches; <code>apt upgrade</code> los instala. Como actualizar Power BI Desktop antes de empezar un proyecto.</li>
+      <li><code>nproc</code>, <code>free</code>, <code>df</code>: núcleos, RAM y disco. Comprobamos que nos dieron lo contratado.</li>
+    </ul>
+    <p class="note">Fíjate siempre en el <b>prompt</b>: <code>PS C:\Users\PC&gt;</code> es tu PC; <code>root@…#</code> o <code>magnosbi@veritas$</code> es el servidor. El <code>#</code> indica root; el <code>$</code>, usuario normal.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Terminal con los primeros comandos y sus resultados">
+    <rect x="60" y="40" width="680" height="380" rx="16" fill="#060b1f" stroke="#2a3a7a" stroke-width="3"/>
+    <rect x="60" y="40" width="680" height="40" rx="16" fill="#1a2860"/>
+    <circle cx="90" cy="60" r="7" fill="#e8452c"/><circle cx="114" cy="60" r="7" fill="#f7e463"/><circle cx="138" cy="60" r="7" fill="#4fc1c6"/>
+    <text x="400" y="66" class="m ts">root@vmi3816953 (antes de llamarse veritas)</text>
+    <g class="tm">
+      <text x="90" y="125" style="fill:var(--ok)">root@vmi…#</text><text x="215" y="125">apt update &amp;&amp; apt upgrade -y</text>
+      <text x="90" y="160" class="ts">… paquetes descargados e instalados</text>
+      <text x="90" y="210" style="fill:var(--ok)">root@vmi…#</text><text x="215" y="210">nproc</text>
+      <text x="90" y="245">6</text>
+      <text x="90" y="290" style="fill:var(--ok)">root@vmi…#</text><text x="215" y="290">free -h</text>
+      <text x="90" y="325">Mem:  11Gi total   10Gi libre</text>
+      <text x="90" y="370" style="fill:var(--ok)">root@vmi…#</text><text x="215" y="370">df -h /</text>
+      <text x="90" y="402">/dev/sda1  193G</text>
+    </g>
+  </svg></figure>
+</section>
+
+<!-- 7 FASE B -->
+<section class="s" aria-label="Tu propio usuario">
+  <div>
+    <p class="k">3 · Paso a paso · B</p>
+    <h2>Tu propio usuario: no se trabaja como root</h2>
+    <p>Root lo puede todo, también romperlo todo con un despiste. Por eso se crea un usuario normal y se le da permiso para <b>pedir</b> poderes de administrador cuando haga falta.</p>
+<pre>adduser magnosbi              # crea el usuario y su contraseña
+usermod -aG sudo magnosbi     # lo mete en el grupo sudo
+groups magnosbi               # comprueba: magnosbi sudo users</pre>
+    <p>En Linux, que un comando no diga nada significa que <b>fue bien</b>.</p>
+    <p class="note">Hoy magnosbi está en los grupos <code>sudo</code> (administrar) y <code>docker</code> (manejar contenedores sin sudo). Es como trabajar con tu cuenta en vez de con la de administrador del tenant.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Root entrega a magnosbi el permiso de usar sudo">
+    <use href="#i-crown" x="85" y="70" width="110" height="55" style="color:var(--ok)"/>
+    <use href="#i-user" x="60" y="120" width="160" height="160" style="color:var(--mut)"/>
+    <text x="140" y="310" class="m tb">root</text>
+    <text x="140" y="338" class="m ts">lo puede todo</text>
+    <path d="M240 200 H520" stroke="#f7e463" stroke-width="4" marker-end="url(#aY)"/>
+    <text x="380" y="180" class="m tm">adduser</text>
+    <text x="380" y="235" class="m tm">usermod -aG sudo</text>
+    <use href="#i-user" x="560" y="120" width="160" height="160" style="color:var(--lo)"/>
+    <rect x="680" y="230" width="70" height="34" rx="8" fill="#f7e463"/>
+    <text x="715" y="253" class="m" style="fill:#0b1433;font-size:16px;font-weight:700">sudo</text>
+    <rect x="590" y="270" width="80" height="34" rx="8" fill="#8c9bff"/>
+    <text x="630" y="293" class="m" style="fill:#0b1433;font-size:16px;font-weight:700">docker</text>
+    <text x="640" y="340" class="m tb">magnosbi</text>
+    <text x="640" y="368" class="m ts">usuario normal que puede</text>
+    <text x="640" y="392" class="m ts">pedir la llave maestra</text>
+  </svg></figure>
+</section>
+
+<!-- 8 FASE C -->
+<section class="s" aria-label="La llave">
+  <div>
+    <p class="k">3 · Paso a paso · C</p>
+    <h2>La llave: se fabrica en tu PC, el candado viaja</h2>
+    <ol>
+      <li><b>En tu PC</b>, fabricar la pareja con nombre propio (ya existía una <code>id_ed25519</code> y no había que pisarla):
+<pre>ssh-keygen -t ed25519 -C "vps-lab" -f C:\Users\PC\.ssh\id_vps_lab</pre></li>
+      <li><b>Llevar el candado</b> (<code>.pub</code>) a <code>/home/magnosbi/.ssh/authorized_keys</code>, con permisos 700 y 600.</li>
+      <li><b>Probar</b> antes de cerrar nada:
+<pre>ssh -i C:\Users\PC\.ssh\id_vps_lab magnosbi@&lt;ip&gt;</pre>
+      Pide la <b>passphrase</b> de la llave, no una contraseña del servidor.</li>
+    </ol>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="La llave se queda en tu PC y el candado viaja a authorized_keys">
+    <use href="#i-pc" x="20" y="60" width="170" height="170" style="color:var(--lo)"/>
+    <text x="105" y="255" class="m">Tu PC</text>
+    <use href="#i-key" x="40" y="280" width="110" height="110" style="color:var(--ok)"/>
+    <text x="95" y="415" class="m ts">id_vps_lab (se queda)</text>
+    <use href="#i-lock" x="300" y="80" width="80" height="80" style="color:var(--ok)"/>
+    <text x="340" y="185" class="m ts">id_vps_lab.pub</text>
+    <path d="M200 140 H290 M390 120 H500" stroke="#f7e463" stroke-width="3.5" stroke-dasharray="9 6" marker-end="url(#aY)"/>
+    <rect x="510" y="40" width="270" height="380" rx="20" fill="#131f4a" stroke="#8c9bff" stroke-width="3"/>
+    <text x="645" y="76" class="m tb">veritas</text>
+    <use href="#i-book" x="595" y="90" width="100" height="100" style="color:var(--ok)"/>
+    <text x="645" y="215" class="m tm" style="font-size:15px">authorized_keys</text>
+    <text x="645" y="240" class="m ts">de magnosbi</text>
+    <use href="#i-user" x="600" y="270" width="90" height="90" style="color:var(--lo)"/>
+    <text x="645" y="390" class="m ts">permisos 700 / 600</text>
+  </svg></figure>
+</section>
+
+<!-- 9 FASE D -->
+<section class="s" aria-label="Cerrar contraseñas y root">
+  <div>
+    <p class="k">3 · Paso a paso · D</p>
+    <h2>Cerrar la puerta a contraseñas y a root, con salvavidas</h2>
+    <p>Con la llave probada, se le dice al portero que ya no acepte contraseñas ni a root. Las reglas van en un archivo propio:</p>
+<pre>sudo tee /etc/ssh/sshd_config.d/00-hardening.conf &lt;&lt;'EOF'
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+EOF
+sudo sshd -t &amp;&amp; sudo systemctl restart ssh</pre>
+    <ul>
+      <li><code>sshd -t</code> <b>valida</b> la configuración antes de reiniciar. Si hay un error, no reinicia y no te quedas fuera.</li>
+      <li>Se hace <b>con una sesión abierta</b> como salvavidas, y se prueba en otra ventana.</li>
+      <li>La prueba final: <code>ssh root@&lt;ip&gt;</code> debe responder <code>Permission denied (publickey)</code>, sin pedir contraseña.</li>
+    </ul>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Sesión salvavidas abierta mientras se prueba en otra ventana">
+    <rect x="20" y="60" width="360" height="250" rx="14" fill="#060b1f" stroke="#f7e463" stroke-width="3"/>
+    <text x="200" y="45" class="m" style="fill:var(--ok)">Ventana 1 · salvavidas</text>
+    <text x="45" y="110" class="tm" style="fill:var(--ok)">magnosbi@vmi…$</text>
+    <text x="45" y="145" class="tm ts">(no se cierra)</text>
+    <use href="#i-buoy" x="140" y="170" width="120" height="120" style="color:var(--no)"/>
+    <rect x="420" y="60" width="360" height="250" rx="14" fill="#060b1f" stroke="#4fc1c6" stroke-width="3"/>
+    <text x="600" y="45" class="m" style="fill:var(--lo)">Ventana 2 · prueba</text>
+    <text x="445" y="110" class="tm">ssh lab</text>
+    <text x="445" y="140" class="tm" style="fill:var(--ok)">✓ entra con llave</text>
+    <text x="445" y="195" class="tm">ssh root@&lt;ip&gt;</text>
+    <text x="445" y="225" class="tm" style="fill:var(--no)">✕ Permission denied</text>
+    <text x="445" y="252" class="tm" style="fill:var(--no)">  (publickey)</text>
+    <text x="400" y="370" class="m">Si la ventana 2 falla, arreglas desde la ventana 1.</text>
+    <text x="400" y="400" class="m ts">Sin salvavidas, un error te deja fuera.</text>
+  </svg></figure>
+</section>
+
+<!-- 10 FIREWALL -->
+<section class="s" aria-label="Activar el firewall">
+  <div>
+    <p class="k">3 · Paso a paso · E</p>
+    <h2>El firewall: primero permitir, después activar</h2>
+<pre>sudo ufw allow OpenSSH
+sudo ufw enable
+sudo ufw status verbose</pre>
+    <p>El resultado: <code>Default: deny (incoming), allow (outgoing)</code>. Todo lo que entra se rechaza salvo SSH, y lo que sale está permitido (veritas puede descargar paquetes o hablar con GitHub).</p>
+    <p class="note bad"><b>El orden importa.</b> Si activas el firewall antes de permitir SSH, el muro se levanta contigo fuera: cortas tu propia conexión.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Orden correcto: la puerta queda abierta. Orden incorrecto: te quedas fuera">
+    <text x="200" y="36" class="m tb" style="fill:var(--ok)">✓ allow → enable</text>
+    <rect x="190" y="60" width="30" height="330" fill="#b8402a"/>
+    <rect x="190" y="190" width="30" height="70" fill="#f7e463" fill-opacity=".3" stroke="#f7e463" stroke-width="2"/>
+    <text x="205" y="232" class="m" style="fill:var(--ok);font-size:15px">22</text>
+    <use href="#i-pc" x="30" y="180" width="90" height="90" style="color:var(--lo)"/>
+    <path d="M125 225 H185 M225 225 H285" stroke="#4fc1c6" stroke-width="3" marker-end="url(#aT)"/>
+    <use href="#i-cloud" x="290" y="170" width="100" height="100" style="color:var(--cl)"/>
+    <path d="M400 20 V440" stroke="#2a3a7a" stroke-width="2" stroke-dasharray="6 6"/>
+    <text x="600" y="36" class="m tb" style="fill:var(--no)">✕ enable → allow</text>
+    <rect x="590" y="60" width="30" height="330" fill="#b8402a"/>
+    <use href="#i-pc" x="430" y="180" width="90" height="90" style="color:var(--lo)"/>
+    <path d="M525 225 H582" stroke="#e8452c" stroke-width="3" marker-end="url(#aR)"/>
+    <use href="#i-cloud" x="680" y="170" width="100" height="100" style="color:var(--cl)"/>
+    <text x="600" y="425" class="m ts" style="fill:var(--no)">tu sesión se corta: te quedas fuera</text>
+  </svg></figure>
+</section>
+
+<!-- 11 REINICIO -->
+<section class="s" aria-label="Reiniciar">
+  <div>
+    <p class="k">3 · Paso a paso · F</p>
+    <h2>Reiniciar para estrenar el kernel nuevo</h2>
+    <p>El <b>kernel</b> es el corazón del sistema operativo: el que reparte CPU, memoria y disco entre los programas. <code>apt upgrade</code> descarga el nuevo, pero el viejo sigue funcionando hasta que reinicias. Por eso Ubuntu avisaba: <i>"System restart required"</i>.</p>
+<pre>sudo reboot
+uptime &amp;&amp; uname -r     # 6.8.0-151-generic</pre>
+    <p>Pasó de 6.8.0-147 a 6.8.0-151. Es como cambiar el motor de un coche: puedes tener el nuevo en el garaje, pero hasta que no paras y lo montas sigues con el viejo.</p>
+    <p class="mut">Al reiniciar, SSH se corta: espera uno o dos minutos y vuelve a entrar con <code>ssh lab</code>.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Kernel 147 sustituido por kernel 151 tras reiniciar">
+    <rect x="60" y="140" width="220" height="150" rx="16" fill="#131f4a" stroke="#a9b4dd" stroke-width="3"/>
+    <text x="170" y="200" class="m tb" style="fill:var(--mut)">kernel</text>
+    <text x="170" y="245" class="m tm" style="fill:var(--mut)">6.8.0-147</text>
+    <path d="M300 215 C 360 120, 440 120, 500 215" stroke="#f7e463" stroke-width="4" fill="none" marker-end="url(#aY)"/>
+    <text x="400" y="120" class="m tm">sudo reboot</text>
+    <rect x="520" y="140" width="220" height="150" rx="16" fill="#131f4a" stroke="#f7e463" stroke-width="3"/>
+    <text x="630" y="200" class="m tb" style="fill:var(--ok)">kernel</text>
+    <text x="630" y="245" class="m tm" style="fill:var(--ok)">6.8.0-151</text>
+    <text x="400" y="360" class="m">El nuevo se descarga con apt upgrade,</text>
+    <text x="400" y="390" class="m">pero solo arranca al reiniciar.</text>
+  </svg></figure>
+</section>
+
+<!-- 12 HERRAMIENTAS -->
+<section class="s full" aria-label="Herramientas instaladas">
+  <div>
+    <p class="k">4 · Equipar el taller</p>
+    <h2>Las herramientas instaladas en veritas</h2>
+    <div class="grid">
+      <div class="card"><svg class="ic cl"><use href="#i-box"/></svg><div><b>Docker 29 + Compose</b>Contenedores para Odoo y Postgres (tema 1). <code>docker compose up -d</code> levanta todo.</div></div>
+      <div class="card"><svg class="ic cl"><use href="#i-repo"/></svg><div><b>git</b>Control de versiones: el historial de cada archivo.</div></div>
+      <div class="card"><svg class="ic lo"><use href="#i-term"/></svg><div><b>tmux</b>Salas de terminal que siguen vivas aunque te desconectes.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-app"/></svg><div><b>Claude Code</b>El asistente en la terminal, con Remote Control para usarlo desde otros dispositivos.</div></div>
+      <div class="card"><svg class="ic lo"><use href="#i-tag"/></svg><div><b>Starship</b>Prompt informativo: <code>🌐 veritas in magnos_lakehouse on main [!]</code> te dice máquina, carpeta, rama y cambios.</div></div>
+      <div class="card"><svg class="ic lo"><use href="#i-book"/></svg><div><b>eza · batcat</b><code>ls</code> y <code>cat</code> con colores, iconos y números de línea.</div></div>
+      <div class="card"><svg class="ic lo"><use href="#i-finger"/></svg><div><b>btop</b>Monitor de CPU, RAM y procesos en vivo: el Administrador de tareas de Linux.</div></div>
+      <div class="card"><svg class="ic cl"><use href="#i-compute"/></svg><div><b>uv · Databricks CLI</b>Llegaron después, con el proyecto <code>magnos_lakehouse</code> (tema 8).</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 SWAP -->
+<section class="s" aria-label="Swap">
+  <div>
+    <p class="k">4 · Equipar el taller</p>
+    <h2>Swap: el archivador de emergencia</h2>
+    <p>La <b>RAM</b> es tu mesa de trabajo: rapidísima, pero de tamaño fijo. Cuando se llena, Linux guarda en el <b>swap</b> (un trozo del disco) lo que menos se está usando, como quien mete papeles en un archivador para hacer sitio.</p>
+    <ul>
+      <li>Evita que un programa muera por falta de memoria.</li>
+      <li>Pero el disco es mucho más lento que la RAM: si se usa mucho swap, todo va a cámara lenta.</li>
+    </ul>
+    <p class="note">veritas tiene <b>4 GB de swap</b> y hoy usa unos 285 MB. Si con Airflow sube mucho, es señal de que falta RAM (tema 5).</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Mesa de trabajo (RAM) y archivador (swap en disco)">
+    <rect x="40" y="150" width="440" height="24" rx="4" fill="#4fc1c6"/>
+    <path d="M70 174 V380 M450 174 V380" stroke="#4fc1c6" stroke-width="10"/>
+    <g fill="#eef2ff" fill-opacity=".85"><rect x="80" y="110" width="70" height="40" rx="3"/><rect x="165" y="100" width="70" height="50" rx="3"/><rect x="250" y="115" width="70" height="35" rx="3"/><rect x="335" y="95" width="70" height="55" rx="3"/></g>
+    <text x="260" y="230" class="m tb">RAM · 12 GB</text>
+    <text x="260" y="260" class="m ts">la mesa: rápida, tamaño fijo</text>
+    <rect x="560" y="90" width="190" height="290" rx="10" fill="#131f4a" stroke="#8c9bff" stroke-width="3"/>
+    <rect x="580" y="115" width="150" height="70" rx="6" fill="none" stroke="#8c9bff" stroke-width="2.5"/>
+    <rect x="580" y="200" width="150" height="70" rx="6" fill="none" stroke="#8c9bff" stroke-width="2.5"/>
+    <rect x="580" y="285" width="150" height="70" rx="6" fill="none" stroke="#8c9bff" stroke-width="2.5"/>
+    <path d="M635 150 H675 M635 235 H675 M635 320 H675" stroke="#8c9bff" stroke-width="5" stroke-linecap="round"/>
+    <text x="655" y="415" class="m tb">Swap · 4 GB</text>
+    <text x="655" y="443" class="m ts">archivador en disco: lento</text>
+    <path d="M420 100 C 480 40, 560 40, 600 85" stroke="#f7e463" stroke-width="3" fill="none" stroke-dasharray="8 6" marker-end="url(#aY)"/>
+    <text x="510" y="40" class="m ts">si la mesa se llena</text>
+  </svg></figure>
+</section>
+
+<!-- 14 TMUX -->
+<section class="s" aria-label="tmux">
+  <div>
+    <p class="k">4 · Equipar el taller</p>
+    <h2>tmux: salas que siguen encendidas cuando te vas</h2>
+    <p>Sin tmux, si cierras la ventana de PowerShell o se corta Internet, todo lo que corría en esa terminal muere. Con tmux, la terminal vive <b>en el servidor</b>, en una "sala" con nombre, y tú solo entras y sales.</p>
+<pre>tmux new -s claude       # crear la sala "claude"
+Ctrl+B, soltar, D        # salir dejándola encendida
+tmux attach -t claude    # volver a entrar
+tmux ls                  # ver las salas</pre>
+    <p>Hoy veritas tiene dos salas: <b>claude</b> (desde el 4 dic) y <b>odoo</b> (desde el 5 dic).</p>
+    <p class="note bad"><b>Ctrl+C</b> no sale de la sala: <b>apaga</b> lo que esté corriendo dentro.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Tu PC se desconecta pero las salas de tmux siguen funcionando en veritas">
+    <use href="#i-pc" x="20" y="160" width="130" height="130" style="color:var(--lo)"/>
+    <text x="85" y="315" class="m">Tu PC</text>
+    <path d="M160 225 H330" stroke="#a9b4dd" stroke-width="3" stroke-dasharray="10 8"/>
+    <text x="245" y="215" class="m tb" style="fill:var(--no)">✕</text>
+    <text x="245" y="260" class="m ts">cierras o se corta</text>
+    <rect x="350" y="40" width="430" height="380" rx="20" fill="#131f4a" stroke="#8c9bff" stroke-width="3"/>
+    <text x="565" y="78" class="m tb">veritas</text>
+    <rect x="380" y="110" width="370" height="120" rx="14" fill="#060b1f" stroke="#f7e463" stroke-width="3"/>
+    <text x="400" y="145" class="tb" style="fill:var(--ok)">sala «claude»</text>
+    <text x="400" y="178" class="tm ts">claude remote-control</text>
+    <circle cx="720" cy="140" r="9" fill="#4fc1c6"/><text x="705" y="146" class="ts" text-anchor="end">viva</text>
+    <rect x="380" y="260" width="370" height="120" rx="14" fill="#060b1f" stroke="#f7e463" stroke-width="3"/>
+    <text x="400" y="295" class="tb" style="fill:var(--ok)">sala «odoo»</text>
+    <text x="400" y="328" class="tm ts">tareas largas</text>
+    <circle cx="720" cy="290" r="9" fill="#4fc1c6"/><text x="705" y="296" class="ts" text-anchor="end">viva</text>
+  </svg></figure>
+</section>
+
+<!-- 15 CLAUDE -->
+<section class="s" aria-label="Claude Code y Remote Control">
+  <div>
+    <p class="k">4 · Equipar el taller</p>
+    <h2>Claude Code vive en veritas y lo manejas desde cualquier sitio</h2>
+<pre>curl -fsSL https://claude.ai/install.sh | bash
+claude                     # iniciar sesión
+cd ~/lab &amp;&amp; tmux new -s claude
+claude remote-control      # dentro de la sala</pre>
+    <ul>
+      <li><code>curl</code> descarga el instalador y <code>bash</code> lo ejecuta.</li>
+      <li>El servidor no tiene navegador: abres el enlace de inicio de sesión en tu PC y pegas el código, como cuando activas una Smart TV con el móvil.</li>
+      <li><b>Remote Control</b> deja a Claude escuchando en la sala <code>claude</code>: lo puedes usar desde el móvil o la web, y trabaja dentro de veritas.</li>
+    </ul>
+    <p class="note">Pendiente: tras un reinicio, Remote Control no arranca solo. Falta convertirlo en un servicio (systemd).</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Móvil, web y VS Code conectados a Claude Code en veritas">
+    <use href="#i-app" x="20" y="40" width="100" height="100" style="color:var(--lo)"/>
+    <text x="130" y="95">App móvil</text>
+    <use href="#i-app" x="20" y="180" width="100" height="100" style="color:var(--lo)"/>
+    <text x="130" y="235">claude.ai</text>
+    <use href="#i-pc" x="20" y="320" width="100" height="100" style="color:var(--lo)"/>
+    <text x="130" y="375">VS Code</text>
+    <path d="M250 90 C 330 90, 360 200, 440 220 M250 230 H440 M250 370 C 330 370, 360 260, 440 240" stroke="#4fc1c6" stroke-width="3" fill="none" marker-end="url(#aT)"/>
+    <rect x="450" y="60" width="330" height="340" rx="20" fill="#131f4a" stroke="#8c9bff" stroke-width="3"/>
+    <text x="615" y="98" class="m tb">veritas</text>
+    <rect x="480" y="150" width="270" height="150" rx="14" fill="#060b1f" stroke="#f7e463" stroke-width="3"/>
+    <text x="615" y="190" class="m" style="fill:var(--ok)">sala «claude»</text>
+    <use href="#i-app" x="580" y="205" width="70" height="70" style="color:var(--ok)"/>
+    <text x="615" y="340" class="m ts">trabaja con los archivos</text>
+    <text x="615" y="364" class="m ts">y comandos de veritas</text>
+  </svg></figure>
+</section>
+
+<!-- 16 NOMBRE -->
+<section class="s" aria-label="Renombrar a veritas">
+  <div>
+    <p class="k">5 · Ponerle nombre</p>
+    <h2>De vmi3816953 a veritas, y que no se borre al reiniciar</h2>
+    <p>El nombre de una máquina (<i>hostname</i>) se cambia con <code>hostnamectl</code> y se anota en <code>/etc/hosts</code>. Pero había una trampa:</p>
+    <p><b>cloud-init</b> es el programa de Contabo que configura el servidor en cada arranque. Es como un conserje que <b>repinta el buzón cada mañana</b> con el nombre original. Sin avisarle, al reiniciar volvería a llamarse vmi3816953.</p>
+<pre># /etc/cloud/cloud.cfg.d/99-nombre-propio.cfg
+preserve_hostname: true     # conserje: no toques el nombre
+manage_etc_hosts: false     # ni /etc/hosts</pre>
+    <p class="mut">Todo eso lo hizo el script <code>renombrar_servidor.sh</code>, ejecutado con <code>sudo bash ~/renombrar_servidor.sh veritas</code>.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="Buzón renombrado a veritas; el conserje cloud-init ya no lo repinta">
+    <rect x="80" y="60" width="300" height="110" rx="12" fill="#131f4a" stroke="#a9b4dd" stroke-width="3"/>
+    <text x="230" y="128" class="m tm" style="fill:var(--mut);font-size:26px">vmi3816953</text>
+    <path d="M95 75 L365 155" stroke="#e8452c" stroke-width="5"/>
+    <path d="M230 185 V245" stroke="#f7e463" stroke-width="4" marker-end="url(#aY)"/>
+    <text x="250" y="222" class="tm ts">hostnamectl</text>
+    <rect x="80" y="255" width="300" height="120" rx="12" fill="#131f4a" stroke="#f7e463" stroke-width="4"/>
+    <use href="#i-tag" x="100" y="285" width="60" height="60" style="color:var(--ok)"/>
+    <text x="250" y="330" class="m tb" style="font-size:38px;fill:var(--ok)">veritas</text>
+    <use href="#i-user" x="520" y="180" width="130" height="130" style="color:var(--cl)"/>
+    <text x="585" y="340" class="m">cloud-init</text>
+    <text x="585" y="366" class="m ts">el conserje de Contabo</text>
+    <rect x="460" y="50" width="300" height="90" rx="14" fill="#131f4a" stroke="#8c9bff" stroke-width="2.5"/>
+    <path d="M560 140 L575 175 L600 140" fill="#131f4a" stroke="#8c9bff" stroke-width="2.5"/>
+    <text x="610" y="88" class="m tm" style="font-size:16px">preserve_hostname:</text>
+    <text x="610" y="116" class="m tm" style="font-size:16px;fill:var(--ok)">true</text>
+    <path d="M510 260 L395 300" stroke="#e8452c" stroke-width="3" stroke-dasharray="8 6"/>
+    <text x="455" y="250" class="m tb" style="fill:var(--no)">✕</text>
+  </svg></figure>
+</section>
+
+<!-- 17 EMERGENCIA -->
+<section class="s" aria-label="Plan de emergencia">
+  <div>
+    <p class="k">6 · Si algo falla</p>
+    <h2>La puerta de servicio: la consola VNC de Contabo</h2>
+    <p>Si pierdes la llave o SSH deja de responder, aún queda una entrada que <b>no pasa por la red ni por el firewall</b>: la consola VNC del panel de Contabo. Es como sentarte delante del servidor con pantalla y teclado. Entras como <code>magnosbi</code> con su contraseña.</p>
+    <div class="scroll"><table>
+      <tr><th>Síntoma</th><th>Qué hacer</th></tr>
+      <tr><td><code>Connection closed</code></td><td>El servidor se reiniciaba o se agotó el tiempo: espera 2 min y repite</td></tr>
+      <tr><td><code>Permission denied</code></td><td>¿Llave correcta? ¿Alias <code>lab</code>? La contraseña ya no sirve por SSH</td></tr>
+      <tr><td>Perdí la llave / SSH no responde</td><td>Panel de Contabo → Control VNC → <code>magnosbi</code></td></tr>
+      <tr><td>Voy a tocar SSH o el firewall</td><td>Deja una sesión abierta y prueba en otra ventana</td></tr>
+    </table></div>
+    <p class="note bad">En el panel, <b>nunca</b> pulses <b>Reinstalar</b>: borra el servidor entero.</p>
+  </div>
+  <figure class="pic"><svg viewBox="0 0 800 460" role="img" aria-label="La puerta normal es SSH; la de servicio es la consola VNC del panel">
+    <rect x="360" y="40" width="420" height="380" rx="20" fill="#131f4a" stroke="#8c9bff" stroke-width="3"/>
+    <text x="570" y="78" class="m tb">veritas</text>
+    <rect x="340" y="40" width="22" height="380" fill="#b8402a"/>
+    <rect x="340" y="110" width="22" height="60" fill="#f7e463" fill-opacity=".3" stroke="#f7e463" stroke-width="2"/>
+    <use href="#i-pc" x="20" y="90" width="100" height="100" style="color:var(--lo)"/>
+    <path d="M125 140 H335" stroke="#4fc1c6" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#aT)"/>
+    <text x="230" y="125" class="m ts">puerta normal: SSH</text>
+    <text x="230" y="165" class="m ts" style="fill:var(--no)">¿no responde?</text>
+    <use href="#i-app" x="20" y="270" width="100" height="100" style="color:var(--cl)"/>
+    <text x="70" y="395" class="m ts">Panel Contabo</text>
+    <path d="M125 320 C 240 320, 300 440, 455 360" stroke="#f7e463" stroke-width="3.5" fill="none" marker-end="url(#aY)"/>
+    <text x="250" y="300" class="m ts" style="fill:var(--ok)">puerta de servicio: VNC</text>
+    <rect x="460" y="250" width="200" height="130" rx="10" fill="#060b1f" stroke="#f7e463" stroke-width="3"/>
+    <text x="560" y="300" class="m tm" style="font-size:15px">login: magnosbi</text>
+    <text x="560" y="330" class="m tm ts" style="font-size:15px">pantalla del servidor</text>
+    <use href="#i-shield" x="520" y="120" width="90" height="90" style="color:var(--ok)"/>
+    <text x="565" y="230" class="m ts">sshd</text>
+  </svg></figure>
+</section>
+
+<!-- 18 PENDIENTES -->
+<section class="s full" aria-label="Pendientes del servidor">
+  <div>
+    <p class="k">7 · Lo que queda</p>
+    <h2>Estado actual y tareas pendientes del servidor</h2>
+    <div class="rows">
+      <div class="row"><svg class="ic ok"><use href="#i-shield"/></svg><div><small>Hecho ✓</small><b>Blindaje SSH</b></div><div>Sin root, sin contraseñas, solo llave</div><div><small>Archivo</small><code>00-hardening.conf</code></div></div>
+      <div class="row"><svg class="ic ok"><use href="#i-door"/></svg><div><small>Hecho ✓</small><b>Firewall</b></div><div>Solo puerto 22 abierto</div><div><small>Más</small>Docker con 127.0.0.1 (tema 1)</div></div>
+      <div class="row"><svg class="ic ok"><use href="#i-term"/></svg><div><small>Hecho ✓</small><b>Parches automáticos</b></div><div><code>unattended-upgrades</code> activo: instala solo las actualizaciones de seguridad</div><div><small>Reinicios</small>Siguen siendo manuales</div></div>
+      <div class="row"><svg class="ic no"><use href="#i-user"/></svg><div><small>Pendiente</small><b>Usuario ubuntu</b></div><div>Viene de fábrica, está en el grupo <code>sudo</code> y tiene shell</div><div><small>Acción</small>Comprobar que no tiene candado ni contraseña, y bloquearlo</div></div>
+      <div class="row"><svg class="ic no"><use href="#i-app"/></svg><div><small>Pendiente</small><b>Remote Control al arrancar</b></div><div>Hoy hay que lanzarlo a mano tras un reinicio</div><div><small>Acción</small>Servicio systemd</div></div>
+      <div class="row"><svg class="ic" style="color:var(--mut)"><use href="#i-bot"/></svg><div><small>Opcional</small><b>fail2ban</b></div><div>Bloquea IPs que insisten en entrar</div><div><small>Prioridad</small>Baja: sin contraseñas, los robots no pueden adivinar nada</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 19 REPASO -->
+<section class="s full" aria-label="Repaso">
+  <div>
+    <p class="k">Repaso activo</p>
+    <h2>Ponte a prueba: responde antes de girar la tarjeta</h2>
+    <p class="mut">Pulsa cada tarjeta para ver la respuesta.</p>
+    <div class="flip" id="flip"></div>
+  </div>
+</section>
+
+<!-- 20 CIERRE -->
+<section class="s full" aria-label="Siete ideas">
+  <div>
+    <p class="k">Para llevarte</p>
+    <h2>Siete ideas en siete líneas</h2>
+    <div class="rows">
+      <div class="card"><svg class="ic ok"><use href="#i-shield"/></svg><div><b>Capas</b>firewall → portero → usuario. Si una falla, quedan las otras.</div></div>
+      <div class="card"><svg class="ic lo"><use href="#i-user"/></svg><div><b>Tu usuario</b>se trabaja como magnosbi; root solo con sudo, y nunca desde fuera.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-key"/></svg><div><b>Orden del blindaje</b>crear llave → llevar candado → probar → cerrar contraseñas.</div></div>
+      <div class="card"><svg class="ic no"><use href="#i-buoy"/></svg><div><b>Salvavidas</b>al tocar SSH o firewall, una sesión abierta y prueba en otra ventana.</div></div>
+      <div class="card"><svg class="ic no"><use href="#i-door"/></svg><div><b>ufw</b>primero allow, después enable.</div></div>
+      <div class="card"><svg class="ic lo"><use href="#i-term"/></svg><div><b>tmux</b>salas que siguen vivas; Ctrl+B D para salir, Ctrl+C apaga.</div></div>
+      <div class="card"><svg class="ic ok"><use href="#i-tag"/></svg><div><b>veritas</b>hostnamectl + decirle a cloud-init que no repinte el nombre.</div></div>
+    </div>
+    <p class="mut" style="margin-top:14px">Siguiente: Tema 3 · Trabajar en el servidor desde VS Code.</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="nav" aria-label="Navegación">
+  <button id="prev" type="button">← Anterior</button>
+  <span id="cnt">1 / 1</span>
+  <button id="next" type="button">Siguiente →</button>
+</nav>
+
+<script>
+{
+  const Q = [
+    ["¿Por qué no se trabaja como root?", "Porque lo puede todo, también romperlo todo por un despiste. Se usa magnosbi y, para tareas de administrador, sudo."],
+    ["¿Qué abre la contraseña de magnosbi?", "sudo y la consola VNC del panel. No abre SSH: por SSH solo se entra con la llave."],
+    ["¿En qué orden se blinda SSH?", "Crear la llave en el PC → llevar el candado a authorized_keys → probar que entras → y solo entonces cerrar contraseñas y root."],
+    ["¿Para qué sirve sudo sshd -t antes de reiniciar SSH?", "Valida la configuración. Si hay un error, no reinicias y no te quedas fuera."],
+    ["¿Qué pasa si haces ufw enable antes de ufw allow OpenSSH?", "El firewall se activa sin la puerta 22 y corta tu propia conexión: te quedas fuera."],
+    ["¿Por qué hubo que reiniciar tras apt upgrade?", "Para arrancar el kernel nuevo (147 → 151): se descarga con upgrade, pero solo se usa tras reiniciar."],
+    ["Estás en una sala de tmux. ¿Cómo sales sin apagar lo que corre?", "Ctrl+B, soltar, D. Ctrl+C apagaría el programa."],
+    ["¿Por qué hizo falta preserve_hostname: true?", "Porque cloud-init, en cada arranque, volvería a poner el nombre original (vmi3816953)."],
+    ["Pierdes la llave. ¿Cómo vuelves a entrar?", "Panel de Contabo → consola VNC → magnosbi con su contraseña. Nunca pulses Reinstalar."]
+  ];
+  const esc = t => t.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  const flip = document.getElementById("flip");
+  flip.innerHTML = Q.map((q, i) => `<button class="fc" type="button" id="fc${i}" aria-expanded="false"><span class="q">${i + 1}. ${esc(q[0])}</span><span class="a">${esc(q[1])}</span><span class="h">Pulsa para ver la respuesta</span></button>`).join("");
+  flip.addEventListener("click", e => {
+    const b = e.target.closest(".fc");
+    if (!b) return;
+    b.classList.toggle("on");
+    b.setAttribute("aria-expanded", b.classList.contains("on"));
+  });
+
+  // ventanas del edificio (diapositiva 4)
+  const win = document.getElementById("win");
+  if (win) {
+  let w = "";
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) {
+    const hi = r === 2 && c === 3;
+    w += `<rect x="${272 + c * 68}" y="${52 + r * 62}" width="50" height="40" rx="4" fill="${hi ? "#f7e463" : "#1a2860"}" stroke="${hi ? "#f7e463" : "#2a3a7a"}" stroke-width="2"/>`;
+  }
+  win.innerHTML = w;
+  }
+
+  const deck = document.getElementById("deck");
+  const slides = [...deck.querySelectorAll(".s")];
+  const prev = document.getElementById("prev");
+  const next = document.getElementById("next");
+  const cnt = document.getElementById("cnt");
+  const bar = document.getElementById("bar");
+  const cur = () => Math.round(deck.scrollLeft / deck.clientWidth);
+  const go = i => {
+    const n = Math.max(0, Math.min(slides.length - 1, i));
+    deck.scrollTo({ left: n * deck.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  const paint = () => {
+    const i = cur();
+    cnt.textContent = `${i + 1} / ${slides.length}`;
+    bar.style.width = `${((i + 1) / slides.length) * 100}%`;
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+  };
+  prev.addEventListener("click", () => go(cur() - 1));
+  next.addEventListener("click", () => go(cur() + 1));
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(cur() + 1); }
+    if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(cur() - 1); }
+  });
+  let t;
+  deck.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(paint, 60); });
+  const ro = new ResizeObserver(() => { paint(); });
+  ro.observe(deck);
+  paint();
+  deck.focus();
+}
+</script>
+</body>
+</html>

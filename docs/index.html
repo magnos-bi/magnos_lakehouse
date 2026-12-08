@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitácora del lab Magnos</title>
+<meta name="claude:search" content="Índice de una bitácora de aprendizaje en doce presentaciones ilustradas sobre montar un laboratorio de datos: servidor en la nube, SSH, túneles, Odoo, Databricks y Power BI. Se abre cada tema como un deck de diapositivas que se pasa con el dedo o las flechas. Fondo azul marino con iconos de colores, como un mapa de ruta o un temario de curso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, a course syllabus you return to
+   IDEA a transit route map: the data travels Odoo → veritas → Databricks → Power BI, each theme a stop
+   PICTURE the route drawn large with the lab's own icons, "estás aquí" on bronze
+   COLOUR navy ground; teal = your machine, periwinkle = the cloud, yellow = progress, same as the decks
+   TYPE Red Hat Display 800 titles + Red Hat Text body
+   LAYOUT hero route, then theme cards grouped by stage; 1 column phone, 2 tablet, 3 desktop */
+:root{color-scheme:dark;--bg:#0b1433;--pan:#131f4a;--pan2:#1a2860;--ink:#eef2ff;--mut:#a9b4dd;--lo:#4fc1c6;--cl:#8c9bff;--ok:#f7e463;--no:#e8452c;--line:#2a3a7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(22px,4vw,56px) max(4vw,16px) max(40px,env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Red Hat Display",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);letter-spacing:-.02em}
+h2{font-size:22px;color:var(--mut);font-weight:700;margin:40px 0 14px}
+h3{font-size:20px}
+p{margin:0}
+.lead{color:var(--mut);max-width:62ch;margin-top:14px}
+.hero{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr);gap:clamp(20px,4vw,56px);align-items:center}
+.route{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:12px}
+.route svg{display:block;width:100%;height:auto}
+.route text{font:600 15px "Red Hat Text",sans-serif;fill:var(--ink);text-anchor:middle}
+.route .s{fill:var(--mut);font-size:13px}
+.go{display:inline-flex;align-items:center;gap:10px;margin-top:22px;min-height:48px;padding:0 20px;border-radius:12px;background:var(--ok);color:var(--bg);font:800 16px "Red Hat Display",sans-serif;text-decoration:none}
+.go:focus-visible,.card:focus-visible{outline:3px solid var(--ok);outline-offset:3px}
+.stat{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px;color:var(--mut);font-size:15px}
+.stat b{color:var(--ink);font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 14px;align-items:start;padding:16px;border-radius:14px;background:var(--pan);border:1px solid var(--line);color:inherit;text-decoration:none;transition:background .2s,border-color .2s}
+.card:hover{background:var(--pan2);border-color:var(--c)}
+.card svg{grid-row:span 3;width:56px;height:56px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:12px;padding:8px}
+.card .n{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:8px}
+.card p{color:var(--mut);font-size:15px;line-height:1.45}
+.seen{color:var(--ok);white-space:nowrap}
+.foot{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}.route{order:-1}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}body{font-size:16px}h2{margin-top:30px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.dash{animation:none!important}}
+.dash{animation:flow 1.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-30}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-book" viewBox="0 0 64 64"><rect x="12" y="5" width="42" height="54" rx="4" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3"/><path d="M20 5v54" stroke="currentColor" stroke-width="3"/><path d="M27 18h19M27 27h19M27 36h13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-box" viewBox="0 0 100 60"><rect x="3" y="3" width="94" height="54" rx="3" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="3"/><path d="M17 9v42M31 9v42M45 9v42M59 9v42M73 9v42M87 9v42" stroke="currentColor" stroke-opacity=".55" stroke-width="2.5"/></symbol>
+<symbol id="i-chart" viewBox="0 0 64 64"><path d="M8 56h50" stroke="currentColor" stroke-width="3"/><rect x="12" y="34" width="9" height="20" fill="currentColor" fill-opacity=".5"/><rect x="27" y="22" width="9" height="32" fill="currentColor" fill-opacity=".7"/><rect x="42" y="10" width="9" height="44" fill="currentColor"/></symbol>
+<symbol id="i-clock" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3.5"/><path d="M32 16v17l11 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 64 64"><path d="M15 30h33a9 9 0 0 0 0-18 13 13 0 0 0-25-3 10 10 0 0 0-8 21z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><rect x="13" y="34" width="38" height="11" rx="2.5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><rect x="13" y="48" width="38" height="11" rx="2.5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="39.5" r="2" fill="currentColor"/><circle cx="20" cy="53.5" r="2" fill="currentColor"/><path d="M28 39.5h16M28 53.5h16" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-compute" viewBox="0 0 64 64"><path d="M14 44h36a10 10 0 0 0 0-20 14 14 0 0 0-27-3 11 11 0 0 0-9 23z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="34" cy="34" r="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M34 24v4M34 40v4M24 34h4M40 34h4M27 27l3 3M38 38l3 3M41 27l-3 3M30 38l-3 3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M22 52h24M26 58h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-db" viewBox="0 0 64 64"><path d="M13 13v38c0 4 8.5 7 19 7s19-3 19-7V13" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3"/><ellipse cx="32" cy="13" rx="19" ry="7" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="3"/><path d="M13 26c0 4 8.5 7 19 7s19-3 19-7M13 39c0 4 8.5 7 19 7s19-3 19-7" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+<symbol id="i-key" viewBox="0 0 64 64"><circle cx="19" cy="32" r="12" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="4"/><circle cx="19" cy="32" r="4" fill="currentColor"/><path d="M31 32h28M50 32v10M57 32v7" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-layers" viewBox="0 0 64 64"><path d="M32 8l26 12-26 12L6 20z" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M6 32l26 12 26-12M6 44l26 12 26-12" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></symbol>
+<symbol id="i-lock" viewBox="0 0 64 64"><path d="M21 28v-8a11 11 0 0 1 22 0v8" fill="none" stroke="currentColor" stroke-width="4"/><rect x="12" y="28" width="40" height="30" rx="5" fill="currentColor"/><circle cx="32" cy="40" r="4" fill="#0b1433"/><path d="M32 42v8" stroke="#0b1433" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-pc" viewBox="0 0 64 64"><rect x="5" y="8" width="54" height="36" rx="4" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3"/><path d="M32 44v9M20 55h24" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M12 15h40" stroke="currentColor" stroke-opacity=".5" stroke-width="2"/></symbol>
+<symbol id="i-plug" viewBox="0 0 64 64"><path d="M22 6v14M42 6v14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M14 20h36v10a18 18 0 0 1-36 0z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3.5"/><path d="M32 48v10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-repo" viewBox="0 0 64 64"><path d="M6 14h18l5 6h29v34H6z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="32" r="3.5" fill="currentColor"/><circle cx="24" cy="46" r="3.5" fill="currentColor"/><circle cx="40" cy="36" r="3.5" fill="currentColor"/><path d="M24 35v8M40 39c0 5-8 4-14 6" fill="none" stroke="currentColor" stroke-width="2.5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 64 64"><path d="M32 5l22 8v17c0 14-10 24-22 29C20 54 10 44 10 30V13z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M22 32l7 7 13-14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<div class="wrap">
+<section class="hero">
+  <div>
+    <h1>Bitácora del lab Magnos</h1>
+    <p class="lead">Todo lo que montamos para que los datos de Odoo lleguen a Power BI, contado en 12 temas con dibujos. Ábrelos en orden la primera vez; luego úsalos como consulta.</p>
+    <a class="go" id="go" href="01-conceptos-base.html">Empezar por el tema 1 →</a>
+    <div class="stat"><span><b>12</b> temas</span><span><b id="tot">143</b> diapositivas</span><span><b id="nseen">0</b> abiertos en este dispositivo</span></div>
+  </div>
+  <figure class="route" style="margin:0">
+    <svg viewBox="0 0 760 300" role="img" aria-label="Ruta de los datos: Odoo en el servidor veritas, túnel cifrado hacia Databricks, capas bronze, silver y gold, y Power BI al final. Estás en bronze.">
+      <path d="M95 120 H665" stroke="#2a3a7a" stroke-width="14" stroke-linecap="round" fill="none"/>
+      <path class="dash" d="M95 120 H300" stroke="#f7e463" stroke-width="4" stroke-dasharray="14 16" fill="none"/>
+      <use href="#i-pc" x="40" y="62" width="110" height="110" style="color:var(--lo)"/>
+      <text x="95" y="200">Tu PC</text><text x="95" y="220" class="s">VS Code · pgAdmin</text>
+      <use href="#i-cloud" x="190" y="58" width="120" height="120" style="color:var(--cl)"/>
+      <text x="250" y="200">veritas</text><text x="250" y="220" class="s">Odoo + Postgres</text>
+      <use href="#i-lock" x="300" y="36" width="44" height="44" style="color:var(--ok)"/>
+      <use href="#i-compute" x="350" y="58" width="120" height="120" style="color:var(--cl)"/>
+      <text x="410" y="200">Databricks</text><text x="410" y="220" class="s">bronze · silver · gold</text>
+      <use href="#i-chart" x="560" y="62" width="110" height="110" style="color:var(--lo)"/>
+      <text x="615" y="200">Power BI</text><text x="615" y="220" class="s">informes</text>
+      <g transform="translate(410 262)"><rect x="-74" y="-18" width="148" height="34" rx="17" fill="#f7e463"/><text y="5" style="fill:#0b1433;font-weight:700">estás aquí: bronze</text></g>
+      <path d="M410 244 V226" stroke="#f7e463" stroke-width="3"/>
+    </svg>
+  </figure>
+</section>
+
+<div id="groups"></div>
+
+<p class="foot">Cada tema se pasa con el dedo, con los botones de abajo o con las flechas del teclado, y termina con tarjetas de repaso. El botón «← Índice» de arriba te trae de vuelta aquí.</p>
+</div>
+
+<script>
+{
+  const T = [
+    [1,"01-conceptos-base.html","Conceptos base","Servidor, SSH, llaves y candados, puertos, firewall, túnel y Docker: las siete piezas de todo.","i-key","--ok",30],
+    [2,"02-montaje-veritas.html","Montaje de veritas","Del VPS recién comprado a un servidor cerrado: usuario, llaves, sshd, ufw y Docker.","i-cloud","--cl",20],
+    [3,"03-vscode-remoto.html","VS Code remoto","Trabajar dentro del servidor desde VS Code: Remote-SSH, extensiones y PostgreSQL.","i-pc","--lo",11],
+    [4,"04-migracion-odoo.html","Migración de Odoo","Odoo dev se muda de WSL a veritas con Docker Compose y el dump.","i-box","--cl",12],
+    [5,"05-rendimiento.html","Rendimiento","CPU, RAM y ANALYZE: por qué el servidor actual es suficiente.","i-clock","--ok",10],
+    [6,"06-databricks-postgres.html","Databricks lee Postgres","Un usuario solo para túneles, un rol de solo lectura y la conexión desde un notebook.","i-db","--cl",11],
+    [7,"07-databricks-vscode.html","Databricks en VS Code","La extensión, Databricks Connect y el entorno de Python.","i-compute","--cl",8],
+    [8,"08-bundle-magnos-lakehouse.html","Proyecto magnos_lakehouse","El bundle como un .pbip: código, wheel, deploy, run y el esquema magnos_dev.","i-repo","--lo",11],
+    [9,"09-tunel-pgadmin-pbi.html","Túnel pgAdmin y Power BI","Un .bat que abre el túnel en localhost:15433 sin depender de VS Code.","i-plug","--lo",7],
+    [10,"10-seguridad.html","Seguridad","Lo que ya está cerrado, las decisiones tomadas y lo que queda pendiente.","i-shield","--ok",7],
+    [11,"11-chuleta.html","Chuleta y glosario","Comandos y términos para consultar rápido sin abrir todo el tema.","i-book","--ok",8],
+    [12,"12-proximos-pasos.html","Próximos pasos","Bronze, silver, gold, Airflow y Power BI: la ruta que queda.","i-layers","--cl",8]
+  ];
+  const G = [["Cimientos",[1,2]],["El servidor en marcha",[3,4,5]],["Databricks",[6,7,8]],["Acceso y seguridad",[9,10]],["Para consultar",[11,12]]];
+  let seen = [];
+  try { seen = JSON.parse(localStorage.getItem("magnos-vistos") || "[]"); } catch (e) {}
+  const card = t => `<a class="card" href="${t[1]}" data-n="${t[0]}" style="--c:var(${t[5]})">
+      <svg aria-hidden="true"><use href="#${t[4]}"/></svg>
+      <span class="n"><span>Tema ${t[0]} · ${t[6]} diapositivas</span>${seen.includes(t[0]) ? '<span class="seen">✓ abierto</span>' : ''}</span>
+      <h3>${t[2]}</h3><p>${t[3]}</p></a>`;
+  document.getElementById("groups").innerHTML = G.map(([g, ns]) =>
+    `<h2>${g}</h2><div class="grid">${ns.map(n => card(T[n - 1])).join("")}</div>`).join("");
+  document.getElementById("tot").textContent = T.reduce((a, t) => a + t[6], 0);
+  document.getElementById("nseen").textContent = seen.length;
+  const next = T.find(t => !seen.includes(t[0]));
+  const go = document.getElementById("go");
+  if (seen.length && next) { go.href = next[1]; go.textContent = `Seguir con el tema ${next[0]} · ${next[2]} →`; }
+  else if (seen.length) { go.href = T[10][1]; go.textContent = "Abrir la chuleta →"; }
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[href$='.html']"); if (!a) return;
+    const t = T.find(x => x[1] === a.getAttribute("href")); if (!t) return;
+    try { if (!seen.includes(t[0])) { seen.push(t[0]); localStorage.setItem("magnos-vistos", JSON.stringify(seen)); } } catch (e2) {}
+  });
+}
+</script>
+</body>
+</html>

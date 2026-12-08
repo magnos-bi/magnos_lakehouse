@@ -1,0 +1,35 @@
+# Ingesta bronze COMPLETA semanal: foto entera de las tablas; recoge los borrados de Odoo.
+# Mismo código que bronze_odoo, forzando --modo=completa.
+# En el target dev el horario queda en pausa automáticamente (mode: development).
+
+resources:
+  jobs:
+    bronze_odoo_completa:
+      name: bronze_odoo_completa
+
+      schedule:
+        quartz_cron_expression: "0 0 2 ? * SUN"   # domingos a las 02:00
+        timezone_id: Europe/Berlin
+
+      parameters:
+        - name: tablas
+          default: ""
+
+      tasks:
+        - task_key: ingesta
+          python_wheel_task:
+            package_name: magnos_lakehouse
+            entry_point: bronze
+            parameters:
+              - "--catalog=${var.catalog}"
+              - "--schema=${var.schema}"
+              - "--tablas={{job.parameters.tablas}}"
+              - "--modo=completa"
+          environment_key: default
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "5"
+            dependencies:
+              - ../dist/*.whl

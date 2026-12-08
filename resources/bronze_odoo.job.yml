@@ -1,16 +1,21 @@
-# Ingesta bronze: copia las tablas de Odoo (Postgres en veritas) a Delta.
-# Dev escribe en workspace.magnos_dev; el parámetro 'tablas' permite cargar solo algunas.
+# Ingesta bronze INCREMENTAL diaria: altas y cambios desde la última carga (no ve borrados).
+# Los borrados los recoge el job semanal bronze_odoo_completa (otro archivo).
+# En el target dev el horario queda en pausa automáticamente (mode: development).
 
 resources:
   jobs:
     bronze_odoo:
       name: bronze_odoo
 
-      # Sin horario todavía: se lanza a mano hasta validar la carga.
+      schedule:
+        quartz_cron_expression: "0 0 5 * * ?"     # todos los días a las 05:00
+        timezone_id: Europe/Berlin
 
       parameters:
         - name: tablas
-          default: ""   # vacío = las 30 tablas de tablas.py
+          default: ""             # vacío = las 30 tablas de tablas.py
+        - name: modo
+          default: incremental
 
       tasks:
         - task_key: ingesta
@@ -21,6 +26,7 @@ resources:
               - "--catalog=${var.catalog}"
               - "--schema=${var.schema}"
               - "--tablas={{job.parameters.tablas}}"
+              - "--modo={{job.parameters.modo}}"
           environment_key: default
 
       environments:
@@ -28,5 +34,4 @@ resources:
           spec:
             environment_version: "5"
             dependencies:
-              # El wheel trae dentro paramiko y pg8000 (dependencias de pyproject.toml).
               - ../dist/*.whl

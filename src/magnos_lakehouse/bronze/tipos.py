@@ -109,16 +109,27 @@ def esquema_spark(columnas: list[Columna]) -> StructType:
     return StructType([StructField(c.nombre, tipo_spark(c), nullable=True) for c in columnas])
 
 
-def select_por_lotes(tabla: str, columnas: list[Columna], esquema_pg: str = "public") -> str:
+def select_por_lotes(
+    tabla: str,
+    columnas: list[Columna],
+    esquema_pg: str = "public",
+    incremental: bool = False,
+) -> str:
     """SELECT que lee un lote de filas ordenadas por id, a partir de un id dado.
 
     Paginación por clave ('keyset'): cada lote pide 'los siguientes N con id > último id'.
     Es como leer un libro con marcapáginas: no vuelves a contar desde la página 1
     en cada lote, como haría OFFSET.
-    Parámetros al ejecutar: (ultimo_id, tamano_lote).
+
+    Parámetros al ejecutar:
+      completa:     (ultimo_id, tamano_lote)
+      incremental:  (ultimo_id, desde_write_date, tamano_lote)
     """
     lista = ",\n       ".join(expresion_sql(c) for c in columnas)
+    filtro = "WHERE id > %s"
+    if incremental:
+        filtro += " AND write_date >= %s"  # solo lo creado o modificado desde la marca
     return (
         f'SELECT {lista}\nFROM "{esquema_pg}"."{tabla}"\n'
-        "WHERE id > %s\nORDER BY id\nLIMIT %s"
+        f"{filtro}\nORDER BY id\nLIMIT %s"
     )

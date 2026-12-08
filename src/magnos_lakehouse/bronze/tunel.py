@@ -49,7 +49,7 @@ def _atender(cliente: socket.socket, transporte: paramiko.Transport) -> None:
                 if not datos:
                     break
                 cliente.sendall(datos)
-    except (OSError, paramiko.SSHException):
+    except (OSError, EOFError, paramiko.SSHException):
         pass  # la conexión se cortó: se cierra abajo
     finally:
         if canal is not None:

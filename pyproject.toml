@@ -23,7 +23,6 @@ dev = [
 ]
 
 [project.scripts]
-main = "magnos_lakehouse.main:main"
 bronze = "magnos_lakehouse.bronze.ingesta:main"
 
 [build-system]
